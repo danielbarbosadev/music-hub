@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace music_hub.Models;
+
+public partial class Musica
+{
+    public int IdMusica { get; set; }
+
+    public int IdArtista { get; set; }
+
+    public int? IdAlbum { get; set; }
+
+    public string NomeMusica { get; set; } = null!;
+
+    public string CaminhoFoto { get; set; } = null!;
+
+    public DateOnly DataLancamento { get; set; }
+
+    public virtual Album? IdAlbumNavigation { get; set; }
+
+    public virtual Artista IdArtistaNavigation { get; set; } = null!;
+
+    public virtual ICollection<Ouvinte> IdOuvinte { get; set; } = new List<Ouvinte>();
+
+    public virtual ICollection<Playlist> IdPlaylist { get; set; } = new List<Playlist>();
+}
