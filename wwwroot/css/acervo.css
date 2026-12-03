@@ -1,0 +1,195 @@
+.ficha {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--espaco-grade);
+    overflow-wrap: anywhere;
+}
+
+.ficha-capa {
+    width: clamp(8rem, 17vw, 13rem);
+    margin-bottom: 0;
+}
+
+.ficha--pessoa .ficha-capa {
+    width: clamp(4.5rem, 13vw, 9.375rem);
+}
+
+.ficha-info {
+    display: grid;
+    gap: var(--espaco-2);
+}
+
+.ficha-categoria {
+    color: var(--cor-primaria);
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ficha a:not(.botao) {
+    text-decoration: none;
+}
+
+.ficha a:hover:not(.botao) {
+    text-decoration: underline;
+}
+
+.ficha-autor {
+    font-weight: 700;
+}
+
+.ficha-estatisticas, .ficha-acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+}
+
+.ficha-estatisticas {
+    gap: var(--espaco-1) var(--espaco-4);
+    font-size: 0.875rem;
+}
+
+.botao--seguir {
+    min-width: 7rem;
+}
+
+.botao--seguir[aria-pressed="true"] {
+    border-color: var(--cor-borda-campo);
+    background: var(--cor-superficie);
+    color: var(--cor-primaria);
+}
+
+.botao--seguir[aria-pressed="true"]:hover {
+    background: var(--cor-superficie-suave);
+}
+
+.artista-nome, .disco-titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+}
+
+.artista-nome img, .disco-titulo img {
+    width: 1.375rem;
+    flex: 0 0 auto;
+}
+
+.perfil-opcao {
+    color: var(--cor-texto);
+    font-size: 1.25rem;
+}
+
+.artistas-perfil {
+    text-align: center;
+}
+
+.artistas-perfil .avatar {
+    width: min(100%, 8.75rem);
+    margin: 0 auto var(--espaco-2);
+}
+
+.filtro-faixas {
+    position: relative;
+    width: min(100%, 16rem);
+}
+
+.filtro-faixas img {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: var(--espaco-3);
+    width: 1rem;
+    height: 1rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.filtro-faixas .campo {
+    min-height: var(--alvo-controle);
+    padding: var(--espaco-2) var(--espaco-3) var(--espaco-2) var(--espaco-6);
+}
+
+.faixa {
+    display: grid;
+    grid-template-columns: 3ch minmax(0, 1fr) 5ch;
+    align-items: center;
+    gap: var(--espaco-3);
+    min-height: 3rem;
+    padding: var(--espaco-2) var(--espaco-1);
+    border-bottom: var(--borda);
+    overflow-wrap: anywhere;
+}
+
+.faixa-numero, .faixa-tempo, .faixa-ouvintes {
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.faixa-numero, .faixa-tempo {
+    text-align: end;
+    white-space: nowrap;
+}
+
+.faixas a {
+    text-decoration: none;
+}
+
+.faixas a:hover {
+    color: var(--cor-primaria);
+    text-decoration: underline;
+}
+
+.faixa-info {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--espaco-3);
+}
+
+.faixa-info .capa {
+    margin: 0;
+    border-radius: var(--raio-campo);
+}
+
+.artista-sobre {
+    display: grid;
+    grid-template-columns: clamp(7rem, 21vw, 13rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--espaco-5);
+}
+
+.artista-sobre p {
+    max-width: 68ch;
+}
+
+@media (max-width: 44rem) {
+    .ficha {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .ficha-acoes {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 36rem) {
+    .ficha:not(.ficha--pessoa), .artista-sobre {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .artista-sobre img {
+        width: 7rem;
+    }
+
+    .faixa-info {
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        gap: var(--espaco-1) var(--espaco-3);
+    }
+
+    .faixa-info .capa {
+        grid-row: span 2;
+    }
+}

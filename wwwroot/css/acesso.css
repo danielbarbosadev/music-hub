@@ -1,0 +1,116 @@
+.pagina-acesso {
+    display: grid;
+    place-items: start center;
+    padding-bottom: var(--espaco-secao);
+}
+
+.acesso {
+    display: grid;
+    gap: var(--espaco-5);
+    width: min(100%, 33rem);
+}
+
+.acesso-titulo {
+    display: grid;
+    justify-items: center;
+    gap: var(--espaco-3);
+    text-align: center;
+}
+
+.aviso-demonstracao {
+    font-size: 0.875rem;
+}
+
+.formulario-acesso {
+    display: grid;
+    gap: var(--espaco-4);
+}
+
+.grupo-campo {
+    display: grid;
+    gap: var(--espaco-2);
+}
+
+.grupo-campo label {
+    font-weight: 700;
+}
+
+.campo-icone {
+    position: relative;
+}
+
+.campo-icone .campo {
+    padding-inline-end: calc(var(--alvo-controle) + var(--espaco-2));
+}
+
+.campo-icone > img, .campo-icone > button {
+    position: absolute;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+}
+
+.campo-icone > img {
+    inset-inline-end: var(--espaco-4);
+    width: 1.125rem;
+    height: 1.125rem;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.campo-icone > button {
+    inset-inline-end: var(--espaco-1);
+}
+
+.campo-icone > button[aria-pressed="true"] {
+    background: var(--cor-superficie-suave);
+}
+
+.acesso-secundario {
+    justify-self: end;
+    font-size: 0.875rem;
+}
+
+.acesso-secundario .botao {
+    min-height: 0;
+    padding: var(--espaco-1) 0;
+}
+
+.acesso-alternativas {
+    display: grid;
+    justify-items: center;
+    gap: var(--espaco-3);
+    padding-top: var(--espaco-4);
+    border-top: var(--borda);
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+}
+
+.acesso-provedores, .acesso-progresso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--espaco-2) var(--espaco-3);
+}
+
+.acesso-progresso {
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.acesso-progresso progress {
+    width: 5rem;
+    height: var(--espaco-3);
+    accent-color: var(--cor-primaria);
+}
+
+.acesso-voltar {
+    justify-self: start;
+    font-size: 0.875rem;
+}
+
+.acesso-rodape {
+    text-align: center;
+    font-size: 0.875rem;
+}
