@@ -15,11 +15,13 @@ public partial class Ouvinte
 
     public bool EmailVerificado { get; set; }
 
-    public virtual Usuario IdOuvinteNavigation { get; set; } = null!;
+    public byte TipoPerfil { get; set; }
 
     public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
 
     public virtual ICollection<Seguidor> Seguidor { get; set; } = new List<Seguidor>();
+
+    public virtual Usuario Usuario { get; set; } = null!;
 
     public virtual ICollection<Album> IdAlbum { get; set; } = new List<Album>();
 

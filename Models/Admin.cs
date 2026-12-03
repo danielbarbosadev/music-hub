@@ -9,5 +9,7 @@ public partial class Admin
 
     public string? Nif { get; set; }
 
-    public virtual Usuario IdAdminNavigation { get; set; } = null!;
+    public byte TipoPerfil { get; set; }
+
+    public virtual Usuario Usuario { get; set; } = null!;
 }

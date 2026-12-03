@@ -17,7 +17,9 @@ public partial class Usuario
 
     public string Genero { get; set; } = null!;
 
-    public virtual Admin? Admin { get; set; }
+    public byte TipoPerfil { get; set; }
 
-    public virtual Ouvinte? Ouvinte { get; set; }
+    public virtual ICollection<Admin> Admin { get; set; } = new List<Admin>();
+
+    public virtual ICollection<Ouvinte> Ouvinte { get; set; } = new List<Ouvinte>();
 }

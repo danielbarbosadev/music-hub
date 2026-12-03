@@ -17,5 +17,5 @@ public partial class Playlist
 
     public virtual Ouvinte IdOuvinteNavigation { get; set; } = null!;
 
-    public virtual ICollection<Musica> IdMusica { get; set; } = new List<Musica>();
+    public virtual ICollection<MusicaPlaylist> MusicaPlaylist { get; set; } = new List<MusicaPlaylist>();
 }

@@ -17,11 +17,13 @@ public partial class Musica
 
     public DateOnly DataLancamento { get; set; }
 
-    public virtual Album? IdAlbumNavigation { get; set; }
+    public string? CaminhoAudio { get; set; }
+
+    public virtual Album? Album { get; set; }
 
     public virtual Artista IdArtistaNavigation { get; set; } = null!;
 
-    public virtual ICollection<Ouvinte> IdOuvinte { get; set; } = new List<Ouvinte>();
+    public virtual ICollection<MusicaPlaylist> MusicaPlaylist { get; set; } = new List<MusicaPlaylist>();
 
-    public virtual ICollection<Playlist> IdPlaylist { get; set; } = new List<Playlist>();
+    public virtual ICollection<Ouvinte> IdOuvinte { get; set; } = new List<Ouvinte>();
 }
