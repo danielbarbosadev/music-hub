@@ -1,0 +1,72 @@
+
+@model List<Musica>
+
+@{
+    ViewData["Title"] = "Gerenciar Músicas";
+}
+
+<main class="gerenciar-musica">
+
+    <h1>Gerenciar músicas</h1>
+
+    <p>Visualize e exclua músicas cadastradas.</p>
+
+    @if (TempData["Mensagem"] != null)
+    {
+        <p>@TempData["Mensagem"]</p>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <p>@TempData["Erro"]</p>
+    }
+
+    <a asp-action="Adicionar">
+        Adicionar nova música
+    </a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Música</th>
+                <th>Artista</th>
+                <th>Álbum</th>
+                <th>Lançamento</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var musica in Model)
+            {
+                <tr>
+                    <td>@musica.NomeMusica</td>
+
+                    <td>@musica.IdArtistaNavigation.Nome</td>
+
+                    <td>
+                        @(musica.Album?.NomeAlbum ?? "Sem álbum")
+                    </td>
+
+                    <td>
+                        @musica.DataLancamento.ToString("dd/MM/yyyy")
+                    </td>
+
+                    <td>
+                        <form asp-action="Excluir"
+                              asp-route-id="@musica.IdMusica"
+                              method="post"
+                              onsubmit="return confirm('Deseja realmente excluir esta música?');">
+
+                            <button type="submit">
+                                Excluir
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</main>

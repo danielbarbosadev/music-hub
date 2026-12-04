@@ -1,0 +1,95 @@
+@{
+    ViewData["Title"] = "Musica";
+    ViewData["BodyClass"] = "home-page";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/global.css" />
+    <link rel="stylesheet" href="~/css/acervo.css" />
+}
+
+
+<a class="pular-conteudo botao" href="#conteudo">Pular para o conteúdo</a>
+<header class="cabecalho container">
+    <a class="cabecalho-marca" href="../home/home.html"><img src="../imgs/logo-musichub-preta-horizontal.svg"
+                                                                 alt="MusicHub — início" width="203" height="57"></a>
+        <nav class="cabecalho-navegacao" aria-label="Principal">
+            <a class="botao botao--discreto" href="../home/home.html#explorar">
+                <img src="../imgs/btn-ExplorarBussola.svg" alt="" width="18" height="18">
+                Explorar
+            </a>
+        </nav>
+        <div class="cabecalho-acoes">
+            <a class="cabecalho-perfil" asp-action="Index"><img src="../imgs/perfil-tom-holland.svg"
+                                                                                   alt="Meu perfil" class="avatar" width="44" height="44"></a>
+            </div>
+        </header>
+
+        <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
+            <section class="ficha painel" aria-labelledby="titulo-acervo">
+                <img src="../imgs/album-cover.jpg" alt="" class="capa ficha-capa" width="208" height="208">
+                <div class="ficha-info">
+                    <p class="ficha-categoria">Música</p>
+                    <h1 id="titulo-acervo"><a href="https://open.spotify.com/intl-pt/track/4IHc6SzGPnzSPuHVEPzpJc"
+                                                  target="_blank" rel="noopener noreferrer">Wouldn't It Be Nice </a></h1>
+                        <p class="ficha-autor"><a
+                            href="https://open.spotify.com/intl-pt/artist/3oDbviiivRWhXwIE8hxkVV?si=2f8f744cebf247df"
+                            target="_blank" rel="noopener noreferrer">The Beach Boys</a></p>
+                            <p class="texto-suave">2:33</p>
+                        </div>
+                        <div class="ficha-acoes">
+                            <button class="botao botao--contorno botao--icone" type="button" aria-label="Favoritar álbum" disabled><img
+                                src="../imgs/favorite-icon.svg" alt="" width="18" height="18"></button>
+                                <a class="botao botao--icone" href="https://open.spotify.com/intl-pt/track/4IHc6SzGPnzSPuHVEPzpJc"
+                                   target="_blank" rel="noopener noreferrer" aria-label="Abrir álbum no Spotify"><img
+                                    src="../imgs/play-icon.svg" alt="" width="18" height="18"></a>
+                                    <button class="botao botao--contorno botao--icone" type="button" aria-label="Adicionar álbum" disabled><img
+                                        src="../imgs/add-icon.svg" alt="" width="18" height="18"></button>
+                                    </div>
+                                </section>
+                            </main> 
+
+                            <footer class="rodape container">
+                                <div class="rodape-grupos">
+                                    <div>
+                                        <h2>Suporte e Info</h2>
+                                        <ul class="lista-limpa" role="list">
+                                            <li>Central de Ajuda</li>
+                                            <li>FAQs</li>
+                                            <li>Sobre</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h2>Comunidade</h2>
+                                        <ul class="lista-limpa" role="list">
+                                            <li>Fórum</li>
+                                            <li>Artistas</li>
+                                            <li>Playlists</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h2>Notícias</h2>
+                                        <ul class="lista-limpa" role="list">
+                                            <li>Blog/Novidades</li>
+                                            <li>Lançamentos</li>
+                                            <li>Imprensa</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h2>Empresas</h2>
+                                        <ul class="lista-limpa" role="list">
+                                            <li>Carreiras</li>
+                                            <li>Contato</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="rodape-base">
+                                    <ul class="rodape-termos lista-limpa" role="list">
+                                        <li>Termos e Condições</li>
+                                        <li>Política de Privacidade</li>
+                                        <li>Cookies</li>
+                                        <li>Sobre Nós</li>
+                                    </ul>
+                                    <p>© 2026 MusicHub - Português</p>
+                                </div>
+                            </footer>
