@@ -17,10 +17,6 @@
     text-align: center;
 }
 
-.aviso-demonstracao {
-    font-size: 0.875rem;
-}
-
 .formulario-acesso {
     display: grid;
     gap: var(--espaco-4);
