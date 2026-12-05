@@ -5,4 +5,147 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/global.css" />
+    <link rel="stylesheet" href="~/css/home.css" />
 }
+
+<main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
+    <section class="banner-destaque" aria-labelledby="musica-do-dia">
+        <div>
+            <p class="banner-etiqueta">Música do dia</p>
+            <h1 id="musica-do-dia">Beat It</h1>
+            <p class="banner-artista">Michael Jackson</p>
+            <ul class="banner-metadados lista-limpa" role="list">
+                <li>Thriller</li>
+                <li>1982</li>
+                <li>4:18</li>
+            </ul>
+            <a class="botao" href="https://open.spotify.com/track/1OOtq8tRnDM8kG2gqUPjAj" target="_blank"
+               rel="noopener noreferrer">
+                <img src="~/imgs/btn-OuvirAgoraTriangulo.svg" alt="" width="18" height="18">
+                Ouvir
+            </a>
+        </div>
+    </section>
+
+    <div class="home-catalogo">
+        <div class="pilha-secoes">
+            <section class="bloco" id="explorar">
+                <h2 class="secao-cabecalho">Navegue por categorias</h2>
+                <ul class="generos lista-limpa" role="list">
+                    <li class="genero">
+                        <img src="~/imgs/btn-RockGuitarra.svg" alt="" width="28"
+                             height="28"><span>Rock</span>
+                    </li>
+                    <li class="genero">
+                        <img src="~/imgs/btn-PopEstrela.svg" alt="" width="28"
+                             height="28"><span>Pop</span>
+                    </li>
+                    <li class="genero">
+                        <img src="~/imgs/btn-EletronicaRapDisco.svg" alt="" width="28"
+                             height="28"><span>Eletrônica</span>
+                    </li>
+                    <li class="genero">
+                        <img src="~/imgs/btn-EletronicaRapMic.svg" alt="" width="28"
+                             height="28"><span>Rap</span>
+                    </li>
+                    <li>
+                        <a class="genero genero--acervo" href="#acervo">
+                            <img src="~/imgs/btn-pastaComNota.svg" alt=""
+                                 width="28" height="28"><span>Acervo</span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+            <section class="bloco" id="musicas-populares">
+                <h2 class="secao-cabecalho">Músicas populares</h2>
+                <div class="grade-cartoes">
+                    <article class="cartao-midia">
+                        <img src="~/imgs/album-RadioheadKid.svg" alt="" class="capa" width="240" height="240"
+                             loading="lazy" decoding="async">
+                        <h3>Kid A</h3>
+                        <p>Radiohead</p>
+                        <p>Kid A</p>
+                        <p>2000</p>
+                    </article>
+                </div>
+            </section>
+        </div>
+        <div class="home-complemento">
+            <section class="bloco painel">
+                <h2 class="secao-cabecalho">Playlists em destaque</h2>
+                <ul class="lista-destaques lista-limpa" role="list">
+                    <li class="destaque-playlist">
+                        <img src="~/imgs/playlist-ClassicosRock.svg" alt="" class="capa" width="48" height="48"
+                             loading="lazy" decoding="async">
+                        <div>
+                            <h3>Clássicos do Rock</h3>
+                            <p class="texto-suave">42 músicas</p>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+            <nav id="acervo" class="bloco painel" aria-labelledby="acervo-titulo">
+                <h2 id="acervo-titulo" class="secao-cabecalho">Explore o acervo</h2>
+                <ul class="menu-acervo lista-limpa" role="list">
+                    <li>
+                        <a href="#descobrir-albuns">
+                            <img src="~/imgs/explorarMenu-albuns.svg" alt="" width="22"
+                                 height="22"><span>Álbuns</span><img src="~/imgs/explorarMenu-setaDireita.svg" alt=""
+                                                                width="8" height="14">
+                        </a>
+                    </li>
+                    <li>
+                        <a href="~/tela-artista/Artista.html">
+                            <img src="~/imgs/explorarMenu-artistas.svg" alt=""
+                                 width="22" height="22"><span>Artistas</span><img
+                            src="~/imgs/explorarMenu-setaDireita.svg" alt="" width="8" height="14">
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#musicas-populares">
+                            <img src="~/imgs/explorarMenu-musicas.svg" alt="" width="22"
+                                 height="22"><span>Músicas</span><img src="~/imgs/explorarMenu-setaDireita.svg" alt=""
+                                                                 width="8" height="14">
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <section class="bloco" id="descobrir-albuns">
+        <h2 class="secao-cabecalho">Descubra álbuns dos anos 1960 e 1970</h2>
+        <div class="grade-cartoes grade-cartoes--seis">
+            <article class="cartao-midia">
+                <a href="~/tela-album/index.html">
+                    <img src="~/imgs/album-PetSounds.jpg" alt="" class="capa" width="240" height="240" loading="lazy"
+                         decoding="async">
+                    <h3>Pet Sounds</h3>
+                </a>
+                <p>The Beach Boys</p>
+                <p>1966</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="bloco">
+        <h2 class="secao-cabecalho">Clássicos brasileiros dos anos 1990</h2>
+        <div class="grade-cartoes grade-cartoes--seis">
+            <article class="cartao-midia">
+                <img src="~/imgs/album-RacionaisSobrevivenod.svg" alt="" class="capa" width="240" height="240"
+                     loading="lazy" decoding="async">
+                <h3>Sobrevivendo no inferno</h3>
+                <p>Racionais MC's</p>
+                <p>1997</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="banner-recomendacoes painel">
+        <div>
+            <h2>Nova semana, novas recomendações.</h2>
+            <p>Explore novas músicas, álbuns e playlists com MusicHub!</p>
+        </div>
+        <img src="~/imgs/bannerPic-discoVinil.svg" alt="" width="233" height="203" loading="lazy" decoding="async">
+    </section>
+</main>
