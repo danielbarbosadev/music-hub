@@ -10,9 +10,9 @@ namespace music_hub.ViewModels
     {
         [Required(ErrorMessage = "Informe seu e-mail!")]
         [EmailAddress(ErrorMessage ="Digite um e-mail válido")]
-        public string Email = string.Empty;
+        public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Informe sua senha")]
-        public string Senha = string.Empty;
+        public string Senha { get; set; } = string.Empty;
     }
 }

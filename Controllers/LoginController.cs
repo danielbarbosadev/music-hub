@@ -5,10 +5,15 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.Logging;
 using music_hub.Data;
 using music_hub.Models;
 using music_hub.ViewModels;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace music_hub.Controllers
 {
@@ -33,7 +38,46 @@ namespace music_hub.Controllers
         [HttpPost]
         public async Task<IActionResult> Index(LoginViewModel loginModel)
         {
-            return View(loginModel);
+            if (!ModelState.IsValid)
+            {
+                return View(loginModel);
+            }
+
+            Usuario? usuario = await _contextDB.Usuario
+                        .FirstOrDefaultAsync(u => u.Email == loginModel.Email);
+
+            if (usuario == null)
+            {
+                ModelState.AddModelError("", "E-mail ou senha inválidos.");
+                return View(loginModel);
+            }
+
+            var resultadoSenha = _senhaHaser.VerifyHashedPassword(usuario, usuario.SenhaHash, loginModel.Senha);
+
+            if (resultadoSenha == PasswordVerificationResult.Failed)
+            {
+                ModelState.AddModelError("", "E-mail ou senha inválidos.");
+                return View(loginModel);
+            }
+
+            if (resultadoSenha == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                usuario.SenhaHash = _senhaHaser.HashPassword(usuario, loginModel.Senha);
+                await _contextDB.SaveChangesAsync();
+            }
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
+                new Claim(ClaimTypes.Name, usuario.Nome)
+            };
+
+            var esquema = CookieAuthenticationDefaults.AuthenticationScheme;
+            var identidade = new ClaimsIdentity(claims, esquema);
+
+            await HttpContext.SignInAsync(esquema, new ClaimsPrincipal(identidade));
+
+            return RedirectToAction("Index", "Home");
         }
     }
 }
