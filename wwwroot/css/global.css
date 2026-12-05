@@ -173,11 +173,6 @@ button, input, select {
     transition: background-color var(--transicao-cor), color var(--transicao-cor);
 }
 
-.botao:hover 
-{
-    background: var(--cor-primaria-hover);
-} 
-
 .botao--contorno {
     border-color: var(--cor-borda-campo);
     background: var(--cor-superficie);
@@ -198,12 +193,6 @@ button, input, select {
     flex: 0 0 auto;
     padding: 0;
     cursor: pointer;
-}
-
-.botao--icone:hover
-{
-    transition: 150ms;
-    transform: scale(1.030);
 }
 
 .botao img {
