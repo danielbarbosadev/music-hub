@@ -1,0 +1,116 @@
+
+.layout-administrador {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* MENU LATERAL */
+.menu-lateral {
+    width: 260px;
+    min-width: 260px;
+    height: 100vh;
+    background-color: #26333D;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 15px;
+    box-sizing: border-box;
+}
+
+/* NAVEGAÇÃO */
+.menu-navegacao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ITENS DO MENU */
+.item-menu {
+    color: white;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 8px;
+    display: block;
+}
+
+.item-menu:hover,
+.item-menu.ativo {
+    background-color: #364755;
+}
+
+/* BOTÃO SAIR */
+.form-botao-sair {
+    margin-top: auto;
+}
+
+.botao-sair {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.botao-sair:hover {
+    background-color: #364755;
+}
+
+/* CONTEÚDO PRINCIPAL */
+.conteudo-principal {
+    flex: 1;
+    min-width: 0;
+    padding: 40px;
+    box-sizing: border-box;
+}
+
+/* LOGO */
+.logo {
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 10px auto 40px;
+}
+
+.campo-formulario {
+    display: grid;
+    grid-template-columns: 155px 1fr;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 15px;
+    border: 1px solid #9b8d82;
+    border-radius: 10px;
+}
+
+.campo-formulario input,
+.campo-formulario select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.tabela-musicas {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+}
+
+.tabela-musicas th,
+.tabela-musicas td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabela-musicas th {
+    font-weight: 600;
+}
+
+.foto-musica {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
