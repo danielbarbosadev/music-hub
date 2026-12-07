@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +34,7 @@ namespace music_hub.Controllers
             {
                 return View(cadastroModel);
             }
-
+            
             bool emailExiste = await _contextDB.Usuario.AnyAsync(u => u.Email == cadastroModel.Email);
 
             if (emailExiste)
@@ -56,7 +58,8 @@ namespace music_hub.Controllers
             {
                 Nome = cadastroModel.Nome!,
                 Email = cadastroModel.Email!,
-                Genero = cadastroModel.Genero!
+                Genero = cadastroModel.Genero!,
+                Idade = (short)cadastroModel.Idade!.Value
             };
 
             novoUsuario.SenhaHash = _senhaHasher.HashPassword(novoUsuario, cadastroModel.Senha!);
@@ -69,6 +72,6 @@ namespace music_hub.Controllers
             TempData["Sucesso"] = "Usuário cadastrado com sucesso";
 
             return RedirectToAction("Index", "Login");
-        }
+        }       
     }
 }

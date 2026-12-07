@@ -44,7 +44,7 @@ namespace music_hub.Controllers
             }
 
             Usuario? usuario = await _contextDB.Usuario
-                        .FirstOrDefaultAsync(u => u.Email == loginModel.Email);
+                        .FirstOrDefaultAsync(u => u.Email == loginModel.Email && !u.Excluido);
 
             if (usuario == null)
             {
@@ -70,20 +70,40 @@ namespace music_hub.Controllers
 
             bool ouvinte = await _contextDB.Ouvinte.AnyAsync(o => o.IdOuvinte == usuario.IdUsuario);
 
-            string? tipoUsuario = administrador? "admin" : ouvinte ? "ouvinte" : null;
+            string? tipoUsuario = administrador? "Admin" : ouvinte ? "Ouvinte" : null;
+
+            if (tipoUsuario == null)
+            {
+                ModelState.AddModelError("", "Não foi possível entrar com esta conta.");
+                return View(loginModel);
+            }
 
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-                new Claim(ClaimTypes.Name, usuario.Nome)
+                new Claim(ClaimTypes.Name, usuario.Nome),
+                new Claim(ClaimTypes.Role, tipoUsuario!)
             };
 
             var esquema = CookieAuthenticationDefaults.AuthenticationScheme;
             var identidade = new ClaimsIdentity(claims, esquema);
+            var principal = new ClaimsPrincipal(identidade);
 
-            await HttpContext.SignInAsync(esquema, new ClaimsPrincipal(identidade));
+            await HttpContext.SignInAsync(esquema, principal);
 
             return RedirectToAction("Index", "Home");
         }
+        
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            // Remove os cookies de autenticação
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            // redireciona o usuário para a tela de login.
+            return RedirectToAction("Index", "Login");
+        } 
     }
 }
