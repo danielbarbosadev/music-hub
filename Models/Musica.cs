@@ -13,6 +13,8 @@ public partial class Musica
 
     public string NomeMusica { get; set; } = null!;
 
+    public string? CaminhoAudio { get; set; }
+
     public string? CaminhoFoto { get; set; }
 
     public DateTime? DataLancamento { get; set; }
