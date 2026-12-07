@@ -11,9 +11,9 @@ public partial class Album
 
     public string NomeAlbum { get; set; } = null!;
 
-    public string CaminhoFoto { get; set; } = null!;
+    public string? CaminhoFoto { get; set; }
 
-    public DateOnly DataLancamento { get; set; }
+    public DateTime? DataLancamento { get; set; }
 
     public virtual Artista IdArtistaNavigation { get; set; } = null!;
 
