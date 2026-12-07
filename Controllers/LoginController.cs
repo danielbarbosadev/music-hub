@@ -66,6 +66,12 @@ namespace music_hub.Controllers
                 await _contextDB.SaveChangesAsync();
             }
 
+            bool administrador = await _contextDB.Admin.AnyAsync(a => a.IdAdministrador == usuario.IdUsuario);
+
+            bool ouvinte = await _contextDB.Ouvinte.AnyAsync(o => o.IdOuvinte == usuario.IdUsuario);
+
+            string? tipoUsuario = administrador? "admin" : ouvinte ? "ouvinte" : null;
+
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
