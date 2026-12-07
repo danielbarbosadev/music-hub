@@ -1,72 +1,73 @@
 
-@model List<Musica>
+@model IEnumerable<music_hub.Models.Musica>
 
 @{
-    ViewData["Title"] = "Gerenciar Músicas";
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Gerenciar músicas";
 }
 
-<main class="gerenciar-musica">
+<h1>Gerenciar músicas</h1>
+<p>Visualize e exclua músicas cadastradas.</p>
 
-    <h1>Gerenciar músicas</h1>
+<a asp-action="Adicionar">Adicionar nova música</a>
 
-    <p>Visualize e exclua músicas cadastradas.</p>
+<table class="tabela-musicas">
+    <thead>
+        <tr>
+            <th>Foto</th>
+            <th>Música</th>
+            <th>Artista</th>
+            <th>Álbum</th>
+            <th>Lançamento</th>
+            <th>Spotify</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
 
-    @if (TempData["Mensagem"] != null)
-    {
-        <p>@TempData["Mensagem"]</p>
-    }
-
-    @if (TempData["Erro"] != null)
-    {
-        <p>@TempData["Erro"]</p>
-    }
-
-    <a asp-action="Adicionar">
-        Adicionar nova música
-    </a>
-
-    <table>
-        <thead>
+    <tbody>
+        @foreach (var musica in Model)
+        {
             <tr>
-                <th>Música</th>
-                <th>Artista</th>
-                <th>Álbum</th>
-                <th>Lançamento</th>
-                <th>Ação</th>
+                <td>
+                    <img src="@musica.CaminhoFoto"
+                         alt="Capa de @musica.NomeMusica"
+                         class="foto-musica" />
+                </td>
+
+                <td>@musica.NomeMusica</td>
+
+                <td>@musica.IdArtistaNavigation?.Nome</td>
+
+                <td>@(musica.Album?.NomeAlbum ?? "Sem álbum")</td>
+
+                <td>@musica.DataLancamento.ToString("dd/MM/yyyy")</td>
+
+                <td>
+                    @if (!string.IsNullOrEmpty(musica.CaminhoAudio))
+                    {
+                        <a href="@musica.CaminhoAudio"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Ouvir
+                        </a>
+                    }
+                    else
+                    {
+                        <span>Indisponível</span>
+                    }
+                </td>
+
+                <td>
+                    <form asp-action="Excluir" method="post">
+                        <input type="hidden"
+                               name="id"
+                               value="@musica.IdMusica" />
+
+                        <button type="submit">Excluir</button>
+                    </form>
+                </td>
             </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var musica in Model)
-            {
-                <tr>
-                    <td>@musica.NomeMusica</td>
-
-                    <td>@musica.IdArtistaNavigation.Nome</td>
-
-                    <td>
-                        @(musica.Album?.NomeAlbum ?? "Sem álbum")
-                    </td>
-
-                    <td>
-                        @musica.DataLancamento.ToString("dd/MM/yyyy")
-                    </td>
-
-                    <td>
-                        <form asp-action="Excluir"
-                              asp-route-id="@musica.IdMusica"
-                              method="post"
-                              onsubmit="return confirm('Deseja realmente excluir esta música?');">
-
-                            <button type="submit">
-                                Excluir
-                            </button>
-
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
-</main>
+        }
+    </tbody>
+</table>
+    

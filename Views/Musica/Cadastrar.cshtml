@@ -1,0 +1,71 @@
+@model Musica
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Cadastrar Música";
+}
+
+<div class="layout-administrador">
+
+    <main class="gerenciar-musica">
+
+        <h1>Cadastrar música</h1>
+
+        <p>Cadastre uma nova música no MusicHub.</p>
+
+        <form asp-action="Adicionar" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All"></div>
+
+            <div class="campo-formulario">
+                <label asp-for="NomeMusica">Nome da música</label>
+                <input asp-for="NomeMusica" />
+                <span asp-validation-for="NomeMusica"></span>
+            </div>
+
+            <div class="campo-formulario">
+                <label asp-for="IdArtista">Artista</label>
+                <select asp-for="IdArtista" asp-items="ViewBag.Artistas">
+                    <option value="">Selecione um artista</option>
+                </select>
+                <span asp-validation-for="IdArtista"></span>
+            </div>
+
+            <div class="campo-formulario">
+                <label asp-for="IdAlbum">Álbum</label>
+                <select asp-for="IdAlbum" asp-items="ViewBag.Albuns">
+                    <option value="">Nenhum álbum</option>
+                </select>
+                <span asp-validation-for="IdAlbum"></span>
+            </div>
+
+            <div class="campo-formulario">
+                <label asp-for="DataLancamento">Data de lançamento</label>
+                <input asp-for="DataLancamento" type="date" />
+                <span asp-validation-for="DataLancamento"></span>
+            </div>
+
+            <div class="campo-formulario">
+                <label asp-for="CaminhoFoto">Caminho da foto</label>
+                <input asp-for="CaminhoFoto"
+                       placeholder="/imgs/nome-da-imagem.jpg" />
+                <span asp-validation-for="CaminhoFoto"></span>
+            </div>
+
+            <div class="campo-formulario">
+                <label asp-for="CaminhoAudio">Link do Spotify</label>
+                <input asp-for="CaminhoAudio"
+                       type="url"
+                       placeholder="https://open.spotify.com/track/..." />
+                <span asp-validation-for="CaminhoAudio"></span>
+            </div>
+
+            <button type="submit">Adicionar música</button>
+
+        </form>
+
+    </main>
+
+</div>

@@ -28,9 +28,9 @@ namespace music_hub.Controllers
 
         // CADASTRAR MÚSICA
 
-        [Authorize(Roles = "Administrador")]
+        //[Authorize(Roles = "Administrador")]
         [HttpGet]
-        public async Task<IActionResult> Adicionar()
+        public async Task<IActionResult> Cadastrar()
         {
             await CarregarListasAsync();
 
@@ -38,11 +38,14 @@ namespace music_hub.Controllers
         }
 
 
-        [Authorize(Roles = "Administrador")]
+       // [Authorize(Roles = "Administrador")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Adicionar(Musica musica)
+        public async Task<IActionResult> Cadastrar(Musica musica)
         {
+
+            ModelState.Remove(nameof(musica.IdArtistaNavigation));
+
             // Validar nome da música
 
             if (string.IsNullOrWhiteSpace(musica.NomeMusica))
@@ -144,7 +147,7 @@ namespace music_hub.Controllers
 
         // EXIBIR MÚSICAS PARA EXCLUSÃO
 
-        [Authorize(Roles = "Administrador")]
+        //[Authorize(Roles = "Administrador")]
         [HttpGet]
         public async Task<IActionResult> Excluir()
         {
@@ -161,7 +164,7 @@ namespace music_hub.Controllers
         // EXCLUIR MÚSICA
 
 [HttpPost]
-[Authorize(Roles = "Administrador")]
+//[Authorize(Roles = "Administrador")]
 public async Task<IActionResult> Excluir(int id)
 {
     var musica = await _context.Musica
