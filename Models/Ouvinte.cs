@@ -7,7 +7,7 @@ public partial class Ouvinte
 {
     public int IdOuvinte { get; set; }
 
-    public string? Telefone { get; set; }
+    public string? Celular { get; set; }
 
     public DateOnly? DataNascimento { get; set; }
 
@@ -15,9 +15,7 @@ public partial class Ouvinte
 
     public bool EmailVerificado { get; set; }
 
-    public byte TipoPerfil { get; set; }
-
-    public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
+    public string TipoUsuario { get; set; } = null!;
 
     public virtual ICollection<Seguidor> Seguidor { get; set; } = new List<Seguidor>();
 
