@@ -9,6 +9,8 @@ public partial class Artista
 
     public string Nome { get; set; } = null!;
 
+    public string? CaminhoFoto { get; set; }
+
     public virtual ICollection<Album> Album { get; set; } = new List<Album>();
 
     public virtual ICollection<Musica> Musica { get; set; } = new List<Musica>();
