@@ -1,0 +1,64 @@
+@model AlbumDetalhesViewModel
+
+@{
+    ViewData["Title"] = "Album";
+    ViewData["BodyClass"] = "home-page";
+}
+
+@section Scripts {
+    <script src="~/js/faixas.js" asp-append-version="true"></script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/global.css" />
+    <link rel="stylesheet" href="~/css/acervo.css" />
+}
+
+    <a class="pular-conteudo botao" href="#conteudo">Pular para o conteúdo</a>
+    <partial name="_Header" />
+
+    <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
+        <section class="ficha painel" aria-labelledby="titulo-acervo">
+            <img src="~/imgs/album-cover.jpg" alt="" class="capa ficha-capa" width="208" height="208">
+            <div class="ficha-info">
+                <p class="ficha-categoria">Álbum</p>
+                <h1 id="titulo-acervo">@Model.NomeAlbum</h1>
+                <p class="ficha-autor">@Model.NomeArtista</p>
+                <p class="texto-suave">@Model.Faixas.Count músicas</p>
+            </div>
+            <div class="ficha-acoes">
+                <button class="botao botao--contorno botao--icone" type="button" aria-label="Favoritar álbum" disabled><img src="~/imgs/favorite-icon.svg" alt="" width="18" height="18"></button>
+                <a class="botao botao--icone" href="https://open.spotify.com/intl-pt/album/2CNEkSE8TADXRT2AzcEt1b" target="_blank" rel="noopener noreferrer" aria-label="Abrir álbum no Spotify"><img src="~/imgs/play-icon.svg" alt="" width="18" height="18"></a>
+                <button class="botao botao--contorno botao--icone" type="button" aria-label="Adicionar álbum" disabled><img src="~/imgs/add-icon.svg" alt="" width="18" height="18"></button>
+            </div>
+        </section>
+
+        <section class="bloco" aria-labelledby="titulo-faixas" data-lista-faixas>
+            <div class="secao-cabecalho">
+                <h2 id="titulo-faixas" class="disco-titulo"><img src="~/imgs/cd-icon.svg" alt="" width="22" height="22">
+                    Faixas</h2>
+                    <div class="filtro-faixas" hidden>
+                        <label class="somente-leitor" for="filtro-faixas">Filtrar faixas pelo título</label>
+                        <img src="~/imgs/search-icon.svg" alt="" width="16" height="16">
+                        <input class="campo" id="filtro-faixas" type="search" placeholder="Filtrar faixas"
+                               aria-controls="faixas">
+                    </div>
+                </div>
+                <p class="somente-leitor" role="status" data-filtro-status></p>
+                <p class="texto-suave" data-filtro-vazio hidden>Nenhuma faixa encontrada.</p>
+                <ol id="faixas" class="faixas lista-limpa" role="list">
+                    @foreach (var faixa in Model.Faixas.OrderBy(f => f.Posicao))
+                    {
+                        <li class="faixa">
+                            <span class="faixa-numero" aria-hidden="true">@(faixa.Posicao).</span>
+                            <a href="@faixa.LinkSpotify" target="_blank" rel="noopener noreferrer">
+                                @faixa.NomeMusica
+                            </a>
+                        </li>
+                    }
+                </ol>
+            </section>
+
+    </main>
+
+    <partial name="_Footer" />

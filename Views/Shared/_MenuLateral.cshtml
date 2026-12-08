@@ -1,0 +1,47 @@
+
+@{
+    var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var actionAtual = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<aside class="menu-lateral">
+
+<img class="logo" src="~/imgs/logo-musichub-branca-horizontal.svg" alt="Logo MusicHub">
+
+    <nav class="menu-navegacao">
+
+        <a asp-controller="Usuario" asp-action="Perfil"
+           class="item-menu @(controllerAtual == "Usuario" && actionAtual == "Perfil" ? "ativo" : "")">
+            <span>Perfil</span>
+        </a>
+
+        <a asp-controller="Artista" asp-action="Cadastrar"
+           class="item-menu @(controllerAtual == "Artista" && actionAtual == "Cadastrar" ? "ativo" : "")">
+            <span>Cadastrar Artista</span>
+        </a>
+
+        <a asp-controller="Artista" asp-action="Excluir"
+           class="item-menu @(controllerAtual == "Artista" && actionAtual == "Excluir" ? "ativo" : "")">
+            <span>Gerenciar Artista</span>
+        </a>
+
+        <a asp-controller="Musica" asp-action="Cadastrar"
+           class="item-menu @(controllerAtual == "Musica" && actionAtual == "Cadastrar" ? "ativo" : "")">
+            <span>Cadastrar Música</span>
+        </a>
+
+        <a asp-controller="Musica" asp-action="Excluir"
+           class="item-menu @(controllerAtual == "Musica" && actionAtual == "Excluir" ? "ativo" : "")">
+            <span>Gerenciar Músicas</span>
+        </a>
+
+    </nav>
+
+    <form class="form-botao-sair" asp-controller="Login" asp-action="Logout" method="post">
+        <button type="submit" class="botao-sair">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Sair</span>
+        </button>
+    </form>
+
+</aside>
