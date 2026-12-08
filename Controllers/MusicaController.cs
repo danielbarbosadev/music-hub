@@ -82,7 +82,7 @@ namespace music_hub.Controllers
 
             // Validar data de lançamento
 
-            if (musica.DataLancamento == default)
+            if (!musica.DataLancamento.HasValue || musica.DataLancamento.Value == default)
             {
                 ModelState.AddModelError(
                     nameof(musica.DataLancamento),
@@ -241,7 +241,7 @@ namespace music_hub.Controllers
                 albumSelecionado);
         }
 
-        [Authorize(Roles = "Ouvinte")]
+        [Authorize(Roles = "Ouvinte, Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Favoritar(int id)

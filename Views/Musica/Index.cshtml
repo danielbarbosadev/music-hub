@@ -39,6 +39,7 @@
 
             @if (User.IsInRole("Ouvinte") || User.IsInRole("Admin"))
             {
+                @Html.AntiForgeryToken()
                 <button class="botao botao--contorno botao--icone @(favoritado ? "favoritado" : "")" type="button"
                         data-favoritar-musica data-tipo-favorito="música"
                         data-url="@Url.Action("Favoritar", "Musica", new { id = Model.IdMusica })"
