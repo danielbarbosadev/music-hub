@@ -90,7 +90,12 @@ namespace music_hub.Controllers
             var principal = new ClaimsPrincipal(identidade);
 
             await HttpContext.SignInAsync(esquema, principal);
-
+            
+            if (tipoUsuario == "Admin")
+            {
+                return RedirectToAction("Admin", "Home");
+            }
+            
             return RedirectToAction("Index", "Home");
         }
         
