@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,8 +9,25 @@
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
+
+@{
+    var mostrarHeaderFooter = ViewData["OcultarHeaderFooter"] is not true;
+}
+
 <body class="@ViewData["BodyClass"]">
+
+    @if (mostrarHeaderFooter)
+    {
+        <partial name="_Header" />
+    }
+
     @RenderBody()
+
+    @if (mostrarHeaderFooter)
+    {
+        <partial name="_Footer" />
+    }
+    
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
