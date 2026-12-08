@@ -59,7 +59,8 @@ namespace music_hub.Controllers
                 Nome = cadastroModel.Nome!,
                 Email = cadastroModel.Email!,
                 Genero = cadastroModel.Genero!,
-                Idade = (short)cadastroModel.Idade!.Value
+                Idade = (short)cadastroModel.Idade!.Value,
+                TipoUsuario = "Ouvinte"
             };
 
             novoUsuario.SenhaHash = _senhaHasher.HashPassword(novoUsuario, cadastroModel.Senha!);
