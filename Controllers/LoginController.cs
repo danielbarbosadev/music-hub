@@ -93,7 +93,7 @@ namespace music_hub.Controllers
             
             if (tipoUsuario == "Admin")
             {
-                return RedirectToAction("Admin", "Home");
+                return RedirectToAction("Admin", "Perfil");
             }
             
             return RedirectToAction("Index", "Home");

@@ -1,4 +1,4 @@
-
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +19,7 @@ namespace music_hub.Controllers
 
         // EXIBIR PÁGINA INICIAL
         [Authorize(Roles = "Ouvinte, Admin")]
-        [HttpGet]
+        [HttpGet("/Musica/{id:int}")]
         public async Task<IActionResult> Index(int id)
         {
             var musica = await _context.Musica
@@ -31,6 +31,13 @@ namespace music_hub.Controllers
             {
                 return NotFound();
             }
+
+            var idOuvinte = ObterIdUsuarioLogado();
+
+            ViewBag.Favoritado = idOuvinte.HasValue &&
+                await _context.Ouvinte.AnyAsync(o =>
+                    o.IdOuvinte == idOuvinte.Value &&
+                    o.IdMusica.Any(m => m.IdMusica == id));
 
             return View(musica);
         }
@@ -234,7 +241,7 @@ namespace music_hub.Controllers
                 albumSelecionado);
         }
 
-        [Authorize(Roles = "Ouvinte, Admin")]
+        [Authorize(Roles = "Ouvinte")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Favoritar(int id)
@@ -276,9 +283,9 @@ namespace music_hub.Controllers
 
         private int? ObterIdUsuarioLogado()
         {
-            //var valor = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            // return int.TryParse(valor, out var id) ? id : null;
-            return 1; // Usuário teste
+            var valor = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            return int.TryParse(valor, out var id) ? id : null;
         }
     }
 }
