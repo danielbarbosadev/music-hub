@@ -18,17 +18,26 @@ namespace music_hub.Controllers
         }
 
         // EXIBIR PÁGINA INICIAL
-
+        [Authorize(Roles = "Ouvinte, Admin")]
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index(int id)
         {
-            return View();
-        }
+            var musica = await _context.Musica
+                .Include(m => m.IdArtistaNavigation)
+                .Include(m => m.Album)
+                .FirstOrDefaultAsync(m => m.IdMusica == id);
 
+            if (musica == null)
+            {
+                return NotFound();
+            }
+
+            return View(musica);
+        }
 
         // CADASTRAR MÚSICA
 
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Cadastrar()
         {
@@ -38,7 +47,7 @@ namespace music_hub.Controllers
         }
 
 
-        // [Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cadastrar(Musica musica)
@@ -147,7 +156,7 @@ namespace music_hub.Controllers
 
         // EXIBIR MÚSICAS PARA EXCLUSÃO
 
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Excluir()
         {
@@ -168,7 +177,7 @@ namespace music_hub.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Excluir(int id)
         {
             var musica = await _context.Musica
@@ -225,6 +234,7 @@ namespace music_hub.Controllers
                 albumSelecionado);
         }
 
+        [Authorize(Roles = "Ouvinte, Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Favoritar(int id)
