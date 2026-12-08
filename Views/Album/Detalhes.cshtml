@@ -7,6 +7,7 @@
 
 @section Scripts {
     <script src="~/js/faixas.js" asp-append-version="true"></script>
+    <script src="~/js/botaoFavorito.js" asp-append-version="true"></script>
 }
 
 @section Styles {
@@ -27,9 +28,14 @@
                 <p class="texto-suave">@Model.Faixas.Count músicas</p>
             </div>
             <div class="ficha-acoes">
-                <button class="botao botao--contorno botao--icone" type="button" aria-label="Favoritar álbum" disabled><img src="~/imgs/favorite-icon.svg" alt="" width="18" height="18"></button>
-                <a class="botao botao--icone" href="https://open.spotify.com/intl-pt/album/2CNEkSE8TADXRT2AzcEt1b" target="_blank" rel="noopener noreferrer" aria-label="Abrir álbum no Spotify"><img src="~/imgs/play-icon.svg" alt="" width="18" height="18"></a>
-                <button class="botao botao--contorno botao--icone" type="button" aria-label="Adicionar álbum" disabled><img src="~/imgs/add-icon.svg" alt="" width="18" height="18"></button>
+                @Html.AntiForgeryToken()
+                <button class="botao botao--contorno botao--icone @(Model.Favoritado ? "favoritado" : "")" type="button"
+                data-favoritar-album data-url="@Url.Action("Favoritar", "Album", new { id = Model.IdAlbum })"
+                aria-pressed="@(Model.Favoritado ? "true" : "false")"
+                aria-label="@(Model.Favoritado ? "Desfavoritar álbum" : "Favoritar álbum")"><img src="@(Model.Favoritado ? Url.Content("~/imgs/favorite-icon-filled.svg") : Url.Content("~/imgs/favorite-icon.svg"))" alt="" width="18" height="18">
+                </button>
+                <a class="botao botao--icone" href="" target="_blank" rel="noopener noreferrer" aria-label="Abrir álbum no Spotify"><img src="~/imgs/play-icon.svg" alt="" width="18" height="18"></a>
+                <button class="botao botao--contorno botao--icone" type="button" aria-label="Adicionar álbum"><img src="~/imgs/add-icon.svg" alt="" width="18" height="18"></button>
             </div>
         </section>
 
