@@ -45,8 +45,8 @@ namespace music_hub.Controllers
             ).ToListAsync();
 
             var nomePlaylist = await _context.Playlist
-                .Where(p => p.IdPlaylist == id && !p.Excluida)
-                .Select(p => p.NomePlaylist)
+                .Where(p => p.IdPlaylist == id && !p.ExcluirPlaylist)
+                .Select(p => p.Nome)
                 .FirstOrDefaultAsync();
 
             if (nomePlaylist is null)

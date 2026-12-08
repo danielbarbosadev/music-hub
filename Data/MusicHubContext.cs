@@ -20,6 +20,8 @@ public partial class MusicHubContext : DbContext
 
     public virtual DbSet<Musica> Musica { get; set; }
 
+    public virtual DbSet<MusicaPlaylist> MusicaPlaylist { get; set; }
+
     public virtual DbSet<Ouvinte> Ouvinte { get; set; }
 
     public virtual DbSet<Playlist> Playlist { get; set; }
@@ -125,19 +127,18 @@ public partial class MusicHubContext : DbContext
                 .HasConstraintName("FK__MUSICA__66603565");
 
             entity.HasMany(d => d.IdPlaylist).WithMany(p => p.IdMusica)
-                .UsingEntity<Dictionary<string, object>>(
-                    "MusicaPlaylist",
-                    r => r.HasOne<Playlist>().WithMany()
-                        .HasForeignKey("IdPlaylist")
+                .UsingEntity<MusicaPlaylist>(
+                    r => r.HasOne(mp => mp.IdPlaylistNavigation).WithMany()
+                        .HasForeignKey(mp => mp.IdPlaylist)
                         .OnDelete(DeleteBehavior.ClientSetNull)
                         .HasConstraintName("FK__MUSICA_PL__IdPla__6E01572D"),
-                    l => l.HasOne<Musica>().WithMany()
-                        .HasForeignKey("IdMusica")
+                    l => l.HasOne(mp => mp.IdMusicaNavigation).WithMany()
+                        .HasForeignKey(mp => mp.IdMusica)
                         .OnDelete(DeleteBehavior.ClientSetNull)
                         .HasConstraintName("FK__MUSICA_PL__IdMus__6D0D32F4"),
                     j =>
                     {
-                        j.HasKey("IdMusica", "IdPlaylist").HasName("PK__MUSICA_P__570C6384E52DB6DB");
+                        j.HasKey(mp => new { mp.IdMusica, mp.IdPlaylist }).HasName("PK__MUSICA_P__570C6384E52DB6DB");
                         j.ToTable("MUSICA_PLAYLIST");
                     });
         });
