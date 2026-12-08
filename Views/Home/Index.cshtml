@@ -1,4 +1,6 @@
-﻿@{
+﻿@model HomeViewModel
+
+@{
     ViewData["Title"] = "Home Page";
     ViewData["BodyClass"] = "home-page";
 }
@@ -59,16 +61,19 @@
             <section class="bloco" id="musicas-populares">
                 <h2 class="secao-cabecalho">Músicas populares</h2>
                 <div class="grade-cartoes">
-                    <article class="cartao-midia">
-                        <a href="">
-                            <img src="~/imgs/album-RadioheadKid.svg" alt="" class="capa" width="240" height="240"
-                                 loading="lazy" decoding="async">
-                            <h3>Kid A</h3>
-                        </a>
-                        <p>Radiohead</p>
-                        <p>Kid A</p>
-                        <p>2000</p>
-                    </article>
+                    @foreach(var musica in Model.Musicas)
+                    {
+                        <article class="cartao-midia">
+                            <a href="">
+                                <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240"
+                                    loading="lazy" decoding="async">
+                                <h3>@musica.NomeMusica</h3>
+                            </a>
+                            <p>@musica.IdArtistaNavigation.IdArtista</p>
+                            <p>@musica.Album!.NomeAlbum</p>
+                            <p>@musica.DataLancamento!.Value.ToString("yyyy")</p>
+                        </article>
+                    }
                 </div>
             </section>
         </div>
@@ -118,17 +123,20 @@
     </div>
 
     <section class="bloco" id="descobrir-albuns">
-        <h2 class="secao-cabecalho">Descubra álbuns dos anos 1960 e 1970</h2>
+        <h2 class="secao-cabecalho">Descubra novos álbuns</h2>
         <div class="grade-cartoes grade-cartoes--seis">
-            <article class="cartao-midia">
-                <a href="~/tela-album/index.html">
-                    <img src="~/imgs/album-PetSounds.jpg" alt="" class="capa" width="240" height="240" loading="lazy"
-                         decoding="async">
-                    <h3>Pet Sounds</h3>
-                </a>
-                <p>The Beach Boys</p>
-                <p>1966</p>
-            </article>
+            @foreach(var album in Model.Albuns)
+            {
+                <article class="cartao-midia">
+                    <a asp-controller="Album" asp-action="Detalhes" asp-route-id="@album.IdAlbum">
+                        <img src="@album.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
+                            decoding="async">
+                        <h3>@album.NomeAlbum</h3>
+                    </a>
+                    <p>@album.IdArtistaNavigation.Nome</p>
+                    <p>@album.DataLancamento!.Value.ToString("yyyy")</p>
+                </article>
+            }
         </div>
     </section>
 
