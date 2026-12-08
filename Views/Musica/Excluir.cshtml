@@ -1,4 +1,3 @@
-
 @model IEnumerable<music_hub.Models.Musica>
 
 @{
@@ -29,9 +28,7 @@
         {
             <tr>
                 <td>
-                    <img src="@musica.CaminhoFoto"
-                         alt="Capa de @musica.NomeMusica"
-                         class="foto-musica" />
+                    <img src="@musica.CaminhoFoto" alt="Capa de @musica.NomeMusica" class="foto-musica" />
                 </td>
 
                 <td>@musica.NomeMusica</td>
@@ -40,15 +37,13 @@
 
                 <td>@(musica.Album?.NomeAlbum ?? "Sem álbum")</td>
 
-                <td>@musica.DataLancamento.ToString("dd/MM/yyyy")</td>
+                <td>@(musica.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")</td>
 
                 <td>
                     @if (!string.IsNullOrEmpty(musica.CaminhoAudio))
                     {
-                        <a href="@musica.CaminhoAudio"
-                           target="_blank"
-                           rel="noopener noreferrer">
-                            Ouvir
+                        <a href="@musica.CaminhoAudio" target="_blank" rel="noopener noreferrer">
+                            Link
                         </a>
                     }
                     else
@@ -59,9 +54,9 @@
 
                 <td>
                     <form asp-action="Excluir" method="post">
-                        <input type="hidden"
-                               name="id"
-                               value="@musica.IdMusica" />
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="id" value="@musica.IdMusica" />
 
                         <button type="submit">Excluir</button>
                     </form>

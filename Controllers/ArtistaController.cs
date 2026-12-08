@@ -19,7 +19,7 @@ namespace music_hub.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction(nameof(Excluir));
         }
 
         // EXIBIR FORMULÁRIO DE CADASTRO
@@ -36,23 +36,67 @@ namespace music_hub.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cadastrar(Artista artista)
         {
-            // Validar nome do artista
+            // Remover validação das propriedades de navegação
+            ModelState.Remove(nameof(Artista.Album));
+            ModelState.Remove(nameof(Artista.Musica));
+            ModelState.Remove(nameof(Artista.Seguidor));
+
+            // Validar nome
             if (string.IsNullOrWhiteSpace(artista.Nome))
             {
                 ModelState.AddModelError(
                     nameof(artista.Nome),
                     "Informe o nome do artista.");
             }
+            else
+            {
+                artista.Nome = artista.Nome.Trim();
 
-            // Verificar se existem erros
+                if (artista.Nome.Length > 100)
+                {
+                    ModelState.AddModelError(
+                        nameof(artista.Nome),
+                        "O nome deve ter no máximo 100 caracteres.");
+                }
+            }
+
+            // Validar caminho da foto
+            if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+            {
+                artista.CaminhoFoto = artista.CaminhoFoto.Trim();
+
+                if (artista.CaminhoFoto.Length > 255)
+                {
+                    ModelState.AddModelError(
+                        nameof(artista.CaminhoFoto),
+                        "O caminho da foto deve ter no máximo 255 caracteres.");
+                }
+            }
+            else
+            {
+                artista.CaminhoFoto = null;
+            }
+
+            // Verificar nome duplicado
+            if (!string.IsNullOrWhiteSpace(artista.Nome))
+            {
+                bool nomeJaCadastrado = await _context.Artista
+                    .AnyAsync(a => a.Nome == artista.Nome);
+
+                if (nomeJaCadastrado)
+                {
+                    ModelState.AddModelError(
+                        nameof(artista.Nome),
+                        "Já existe um artista cadastrado com esse nome.");
+                }
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(artista);
             }
 
-            // Salvar artista no banco
             _context.Artista.Add(artista);
-
             await _context.SaveChangesAsync();
 
             TempData["Mensagem"] = "Artista cadastrado com sucesso!";
@@ -66,6 +110,7 @@ namespace music_hub.Controllers
         public async Task<IActionResult> Excluir()
         {
             var artistas = await _context.Artista
+                .AsNoTracking()
                 .OrderBy(a => a.Nome)
                 .ToListAsync();
 

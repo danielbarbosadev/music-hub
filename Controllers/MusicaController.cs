@@ -38,7 +38,7 @@ namespace music_hub.Controllers
         }
 
 
-       // [Authorize(Roles = "Administrador")]
+        // [Authorize(Roles = "Administrador")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cadastrar(Musica musica)
@@ -163,48 +163,40 @@ namespace music_hub.Controllers
 
         // EXCLUIR MÚSICA
 
-[HttpPost]
-//[Authorize(Roles = "Administrador")]
-public async Task<IActionResult> Excluir(int id)
-{
-    var musica = await _context.Musica
-        .FirstOrDefaultAsync(m => m.IdMusica == id);
 
-    if (musica == null)
-    {
-        return NotFound();
-    }
+        // EXCLUIR MÚSICA
 
-    // Remove os vínculos com playlists
-    var playlists = await _context.MusicaPlaylist
-        .Where(mp => mp.IdMusica == id)
-        .ToListAsync();
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        //[Authorize(Roles = "Administrador")]
+        public async Task<IActionResult> Excluir(int id)
+        {
+            var musica = await _context.Musica
+                .Include(m => m.IdPlaylist)
+                .Include(m => m.IdOuvinte)
+                .FirstOrDefaultAsync(m => m.IdMusica == id);
 
-    _context.MusicaPlaylist.RemoveRange(playlists);
+            if (musica == null)
+            {
+                return NotFound();
+            }
 
-    // Remove os vínculos com favoritos
-    var ouvintes = await _context.Ouvinte
-        .Include(o => o.IdMusica)
-        .Where(o => o.IdMusica.Any(m => m.IdMusica == id))
-        .ToListAsync();
+            // Remover vínculos com playlists
+            musica.IdPlaylist.Clear();
 
-    foreach (var ouvinte in ouvintes)
-    {
-        var favorito = ouvinte.IdMusica
-            .First(m => m.IdMusica == id);
+            // Remover vínculos com favoritos
+            musica.IdOuvinte.Clear();
 
-        ouvinte.IdMusica.Remove(favorito);
-    }
+            // Remover música
+            _context.Musica.Remove(musica);
 
-    // Remove a música
-    _context.Musica.Remove(musica);
+            await _context.SaveChangesAsync();
 
-    await _context.SaveChangesAsync();
+            TempData["Mensagem"] = "Música excluída com sucesso!";
 
-    TempData["Mensagem"] = "Música excluída com sucesso!";
+            return RedirectToAction(nameof(Excluir));
+        }
 
-    return RedirectToAction(nameof(Excluir));
-}
 
         // CARREGAR ARTISTAS E ÁLBUNS NOS SELECTS
 
