@@ -1,0 +1,13 @@
+public class PlaylistDetalhesViewModel
+{
+    
+    public string NomePlaylist { get; set; } = string.Empty;
+    public List<FaixaViewModel> Faixas { get; set; } = new();
+}
+
+public class FaixaViewModel
+{
+    public int Posicao { get; set; }
+    public string NomeMusica { get; set; } = "";
+    public string? LinkSpotify { get; set; }
+}

@@ -91,6 +91,13 @@
     font-size: 0.8125rem;
     font-weight: 700;
     text-align: center;
+    cursor: pointer;
+    transition: 150ms;
+}
+
+.genero:hover
+{
+    transform: scale(1.0555);
 }
 
 .genero img {
