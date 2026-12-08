@@ -172,7 +172,7 @@ namespace music_hub.Controllers
         public async Task<IActionResult> Excluir(int id)
         {
             var musica = await _context.Musica
-                .Include(m => m.IdPlaylist)
+                .Include(m => m.MusicaPlaylist)
                 .Include(m => m.IdOuvinte)
                 .FirstOrDefaultAsync(m => m.IdMusica == id);
 
@@ -182,7 +182,7 @@ namespace music_hub.Controllers
             }
 
             // Remover vínculos com playlists
-            musica.IdPlaylist.Clear();
+            _context.MusicaPlaylist.RemoveRange(musica.MusicaPlaylist);
 
             // Remover vínculos com favoritos
             musica.IdOuvinte.Clear();

@@ -125,22 +125,23 @@ public partial class MusicHubContext : DbContext
                 .HasPrincipalKey(p => new { p.IdAlbum, p.IdArtista })
                 .HasForeignKey(d => new { d.IdAlbum, d.IdArtista })
                 .HasConstraintName("FK__MUSICA__66603565");
+        });
 
-            entity.HasMany(d => d.IdPlaylist).WithMany(p => p.IdMusica)
-                .UsingEntity<MusicaPlaylist>(
-                    r => r.HasOne(mp => mp.IdPlaylistNavigation).WithMany()
-                        .HasForeignKey(mp => mp.IdPlaylist)
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK__MUSICA_PL__IdPla__6E01572D"),
-                    l => l.HasOne(mp => mp.IdMusicaNavigation).WithMany()
-                        .HasForeignKey(mp => mp.IdMusica)
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK__MUSICA_PL__IdMus__6D0D32F4"),
-                    j =>
-                    {
-                        j.HasKey(mp => new { mp.IdMusica, mp.IdPlaylist }).HasName("PK__MUSICA_P__570C6384E52DB6DB");
-                        j.ToTable("MUSICA_PLAYLIST");
-                    });
+        modelBuilder.Entity<MusicaPlaylist>(entity =>
+        {
+            entity.HasKey(e => new { e.IdMusica, e.IdPlaylist }).HasName("PK__MUSICA_P__570C6384E52DB6DB");
+
+            entity.ToTable("MUSICA_PLAYLIST");
+
+            entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.MusicaPlaylist)
+                .HasForeignKey(d => d.IdMusica)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__MUSICA_PL__IdMus__6D0D32F4");
+
+            entity.HasOne(d => d.IdPlaylistNavigation).WithMany(p => p.MusicaPlaylist)
+                .HasForeignKey(d => d.IdPlaylist)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__MUSICA_PL__IdPla__6E01572D");
         });
 
         modelBuilder.Entity<Ouvinte>(entity =>
