@@ -15,5 +15,5 @@ public partial class Playlist
 
     public DateTime DataCriacao { get; set; }
 
-    public virtual ICollection<Musica> IdMusica { get; set; } = new List<Musica>();
+    public virtual ICollection<MusicaPlaylist> MusicaPlaylist { get; set; } = new List<MusicaPlaylist>();
 }
