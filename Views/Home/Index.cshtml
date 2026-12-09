@@ -64,6 +64,12 @@
                             <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
                                  decoding="async">
                             <h3>@musica.NomeMusica</h3>
+                            <p>@musica.IdArtistaNavigation.Nome</p>
+
+                            @if (musica.DataLancamento is DateTime dataMusica)
+                            {
+                                <p>@dataMusica.Year</p>
+                            }
                         </article>
                     }
                 </div>

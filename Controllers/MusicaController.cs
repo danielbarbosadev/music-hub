@@ -257,7 +257,7 @@ namespace music_hub.Controllers
             // Só ouvintes têm favoritos (FAVORITO_ALBUM referencia OUVINTE).
             if (ouvinte is null)
                 return StatusCode(StatusCodes.Status403Forbidden,
-                    new { mensagem = "Apenas ouvintes podem favoritar álbuns." });
+                    new { mensagem = "Apenas ouvintes podem favoritar músicas." });
 
             var favorito = ouvinte.IdMusica.FirstOrDefault();
             bool favoritado;
