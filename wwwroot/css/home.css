@@ -198,3 +198,72 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+.grade-cartoes.carrossel {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3 * var(--espaco-grade)) / 4);
+    column-gap: var(--espaco-grade);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-block: var(--espaco-2);
+}
+
+.carrossel > .cartao-midia {
+    scroll-snap-align: start;
+}
+
+.carrossel-controles {
+    display: flex;
+    gap: var(--espaco-2);
+}
+
+.carrossel-controles button {
+    width: var(--alvo-controle);
+    height: var(--alvo-controle);
+    border: var(--borda);
+    border-radius: 50%;
+    background: var(--cor-superficie);
+    color: var(--cor-primaria);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.carrossel-controles button:hover {
+    background: var(--cor-superficie-suave);
+}
+
+@media (max-width: 44rem) {
+    .grade-cartoes.carrossel {
+        grid-auto-columns: calc((100% - var(--espaco-grade)) / 2);
+    }
+}
+
+.avatar-artista {
+    width: 100%;
+    max-width: 140px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.avatar-iniciais {
+    display: grid;
+    place-items: center;
+    background-color: var(--cor-primaria);
+    color: var(--cor-sobre-escuro);
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 700;
+}
+
+#descobrir-artistas .cartao-midia {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+}
+
+#descobrir-artistas .avatar-artista {
+    width: min(100%, 8rem);
+    aspect-ratio: 1;
+}

@@ -19,13 +19,15 @@ namespace music_hub.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var albuns = await _context.Album.Include(a => a.IdArtistaNavigation).OrderBy(a => a.NomeAlbum).ToListAsync();
-            var musicas = await _context.Musica.Include(m => m.IdArtistaNavigation).Include(m => m.Album).ToListAsync();
+            var albuns = await _context.Album.Include(a => a.IdArtistaNavigation).OrderBy(a => Guid.NewGuid()).ToListAsync();
+            var musicas = await _context.Musica.Include(m => m.IdArtistaNavigation).Include(m => m.Album).OrderBy(m => Guid.NewGuid()).ToListAsync();
+            var artistas = await _context.Artista.OrderBy(ar => Guid.NewGuid()).ToListAsync();
 
             var home = new HomeViewModel
             {
                 Albuns = albuns,
-                Musicas = musicas  
+                Musicas = musicas,  
+                Artistas =  artistas
             };
 
             return View(home);

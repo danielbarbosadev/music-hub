@@ -56,26 +56,30 @@
             </section>
             <section class="bloco" id="musicas-populares">
                 <h2 class="secao-cabecalho">Músicas populares</h2>
-                <div class="grade-cartoes">
-                    @{
-                        int limiteMusicasSecao = 0;
-                    }
+
+                <div id="lista-musicas" class="grade-cartoes">
                     @foreach (var musica in Model.Musicas)
                     {
                         <article class="cartao-midia">
-                            <a href="">
-                                <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
-                                     decoding="async">
-                                <h3>@musica.NomeMusica</h3>
-                                <p>@musica.IdArtistaNavigation.Nome</p>
-                                <p>@musica.DataLancamento!.Value.ToString("yyyy")</p>
-                            </a>
-                        </article>
+                            <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
+                                 decoding="async">
+                            <h3>@musica.NomeMusica</h3>
+                            <p>@musica.IdArtistaNavigation.Nome</p>
 
-                        limiteMusicasSecao++;
-                        if (limiteMusicasSecao >= 4) break;
+                            @if (musica.DataLancamento is DateTime dataMusica)
+                            {
+                                <p>@dataMusica.Year</p>
+                            }
+                        </article>
                     }
                 </div>
+
+                @if (Model.Musicas.Count > 4)
+                {
+                    <button type="button" class="botao botao--contorno" data-ver-mais aria-controls="lista-musicas" hidden>
+                        Ver mais músicas
+                    </button>
+                }
             </section>
         </div>
         <div class="home-complemento">
@@ -123,11 +127,19 @@
     </div>
 
     <section class="bloco" id="descobrir-albuns">
-        <h2 class="secao-cabecalho">Descubra novos álbuns</h2>
-        <div class="grade-cartoes grade-cartoes--seis">
-            @{
-                int limiteAlbunsSecao = 0;
+        <div class="secao-cabecalho">
+            <h2>Descubra novos álbuns</h2>
+
+            @if (Model.Albuns.Count > 4)
+            {
+                <button type="button" class="botao botao--contorno" data-ver-mais aria-controls="lista-albuns" hidden>
+                    Ver mais álbuns
+                </button>
             }
+        </div>
+
+        <div id="lista-albuns" class="grade-cartoes">
+
             @foreach (var album in Model.Albuns)
             {
                 <article class="cartao-midia">
@@ -136,28 +148,57 @@
                              decoding="async">
                         <h3>@album.NomeAlbum</h3>
                     </a>
-                    <p>@album.IdArtistaNavigation.Nome</p>
-                    <p>@album.DataLancamento!.Value.ToString("yyyy")</p>
-                </article>
 
-                limiteAlbunsSecao++;
-                if (limiteAlbunsSecao >= 4) break;
+                    <p>@album.IdArtistaNavigation.Nome</p>
+
+                    @if (album.DataLancamento is DateTime data)
+                    {
+                        <p>@data.Year</p>
+                    }
+                </article>
             }
+
         </div>
     </section>
 
-    <section class="bloco">
-        <h2 class="secao-cabecalho">Clássicos brasileiros dos anos 1990</h2>
-        <div class="grade-cartoes grade-cartoes--seis">
-            <article class="cartao-midia">
-                <a href="">
-                    <img src="~/imgs/album-RacionaisSobrevivenod.svg" alt="" class="capa" width="240" height="240"
-                         loading="lazy" decoding="async">
-                    <h3>Sobrevivendo no inferno</h3>
-                </a>
-                <p>Racionais MC's</p>
-                <p>1997</p>
-            </article>
+    <section class="bloco" id="descobrir-artistas">
+        <div class="secao-cabecalho">
+            <h2>Descubra artistas</h2>
+
+            @if (Model.Artistas.Count > 4)
+            {
+                <button type="button" class="botao botao--contorno" data-ver-mais aria-controls="lista-artistas" hidden>
+                    Ver mais artistas
+                </button>
+            }
+        </div>
+
+        <div id="lista-artistas" class="grade-cartoes">
+            @foreach (var artista in Model.Artistas)
+            {
+                <article class="cartao-midia">
+                    @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+                    {
+                        <img src="@artista.CaminhoFoto" alt="" class="avatar avatar-artista" width="240" height="240"
+                             loading="lazy" decoding="async">
+                    }
+                    else
+                    {
+                        var partes = artista.Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                        var iniciais = partes.Length switch
+                        {
+                            0 => "?",
+                            1 => partes[0][0].ToString(),
+                            _ => $"{partes[0][0]}{partes[^1][0]}"
+                        };
+
+                        <span class="avatar avatar-artista avatar-iniciais" aria-hidden="true">
+                            @iniciais.ToUpperInvariant()
+                        </span>
+                    }
+                    <h3>@artista.Nome</h3>
+                </article>
+            }
         </div>
     </section>
 
@@ -169,3 +210,8 @@
         <img src="~/imgs/bannerPic-discoVinil.svg" alt="" width="233" height="203" loading="lazy" decoding="async">
     </section>
 </main>
+
+@section Scripts
+{
+    <script src="~/js/ver-mais.js"></script>
+}
