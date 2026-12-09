@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using music_hub.Data;
 using music_hub.ViewModels;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace music_hub.Controllers
 {
@@ -11,10 +14,12 @@ namespace music_hub.Controllers
     public class PerfilController : Controller
     {
         private readonly MusicHubContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-        public PerfilController(MusicHubContext context)
+        public PerfilController(MusicHubContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
         public async Task<IActionResult> Index()
@@ -96,39 +101,210 @@ namespace music_hub.Controllers
             return View(playlists);
         }
 
+
+
         // EXIBIR DADOS PARA EDIÇÃO DO PERFIL
-        [Authorize]
         [HttpGet]
         public async Task<IActionResult> Editar()
         {
             var idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(idUsuario, out int id))
-            {
                 return Unauthorized();
-            }
 
             var usuario = await _context.Usuario
                 .Include(u => u.Ouvinte)
-                .Include(u => u.Admin)
-                .FirstOrDefaultAsync(u => u.IdUsuario == id);
+                .FirstOrDefaultAsync(u =>
+                    u.IdUsuario == id &&
+                    !u.Excluido
+                );
 
             if (usuario == null)
-            {
                 return NotFound();
-            }
 
             var model = new EditarUsuarioViewModel
             {
                 IdUsuario = usuario.IdUsuario,
                 Nome = usuario.Nome,
                 Email = usuario.Email,
-                CaminhoFoto = usuario.CaminhoFoto,
-                Celular = usuario.Ouvinte?.Celular
+                CaminhoFotoAtual = usuario.CaminhoFoto,
+                Celular = usuario.Ouvinte.FirstOrDefault()?.Celular
             };
 
             return View(model);
         }
+
+
+        // SALVAR ALTERAÇÕES DO PERFIL
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(EditarUsuarioViewModel model)
+        {
+            var idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(idUsuario, out int id))
+                return Unauthorized();
+
+            if (model.IdUsuario != id)
+                return Forbid();
+
+            var usuario = await _context.Usuario
+                .Include(u => u.Ouvinte)
+                .FirstOrDefaultAsync(u =>
+                    u.IdUsuario == id &&
+                    !u.Excluido
+                );
+
+            if (usuario == null)
+                return NotFound();
+
+            // Mantém a foto atual caso haja erro no formulário.
+            model.CaminhoFotoAtual = usuario.CaminhoFoto;
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            model.Nome = model.Nome.Trim();
+            model.Email = model.Email.Trim();
+
+            // Verifica se o nome já pertence a outro usuário.
+            bool nomeExiste = await _context.Usuario.AnyAsync(u =>
+                u.IdUsuario != id &&
+                !u.Excluido &&
+                u.Nome == model.Nome
+            );
+
+            if (nomeExiste)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Nome),
+                    "Este nome já está sendo utilizado."
+                );
+            }
+
+            // Verifica se o e-mail já pertence a outro usuário.
+            bool emailExiste = await _context.Usuario.AnyAsync(u =>
+                u.IdUsuario != id &&
+                !u.Excluido &&
+                u.Email == model.Email
+            );
+
+            if (emailExiste)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Email),
+                    "Este e-mail já está sendo utilizado."
+                );
+            }
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            // Atualiza a foto somente quando um novo arquivo for enviado.
+            if (model.Foto != null && model.Foto.Length > 0)
+            {
+                // Limite de 2 MB.
+                if (model.Foto.Length > 2 * 1024 * 1024)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.Foto),
+                        "A imagem deve ter no máximo 2 MB."
+                    );
+
+                    return View(model);
+                }
+
+                // Extensões e tipos permitidos.
+                var tiposPermitidos = new Dictionary<string, string>
+        {
+            { ".jpg", "image/jpeg" },
+            { ".jpeg", "image/jpeg" },
+            { ".png", "image/png" },
+            { ".webp", "image/webp" }
+        };
+
+                string extensao = Path.GetExtension(model.Foto.FileName)
+                    .ToLowerInvariant();
+
+                if (!tiposPermitidos.TryGetValue(extensao, out string? tipoMime) ||
+                    !string.Equals(
+                        model.Foto.ContentType,
+                        tipoMime,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.Foto),
+                        "Selecione uma imagem JPG, JPEG, PNG ou WEBP."
+                    );
+
+                    return View(model);
+                }
+
+                // Cria a pasta caso ela ainda não exista.
+                string pasta = Path.Combine(
+                    _environment.WebRootPath,
+                    "imgs",
+                    "Usuarios"
+                );
+
+                Directory.CreateDirectory(pasta);
+
+                // Gera um nome único para o arquivo.
+                string nomeArquivo = $"{Guid.NewGuid():N}{extensao}";
+
+                string caminhoCompleto = Path.Combine(
+                    pasta,
+                    nomeArquivo
+                );
+
+                // Salva a imagem no wwwroot.
+                await using (var stream = new FileStream(
+                    caminhoCompleto,
+                    FileMode.CreateNew))
+                {
+                    await model.Foto.CopyToAsync(stream);
+                }
+
+                // Salva o caminho relativo no banco.
+                usuario.CaminhoFoto = $"/imgs/Usuarios/{nomeArquivo}";
+            }
+
+            // Atualiza os dados do usuário.
+            usuario.Nome = model.Nome;
+            usuario.Email = model.Email;
+
+            var ouvinte = usuario.Ouvinte.FirstOrDefault();
+
+            if (ouvinte != null)
+            {
+                ouvinte.Celular = string.IsNullOrWhiteSpace(model.Celular)
+                    ? null
+                    : model.Celular.Trim();
+            }
+
+            await _context.SaveChangesAsync();
+
+            // Atualiza o nome armazenado no cookie.
+            var claims = User.Claims
+                .Where(c => c.Type != ClaimTypes.Name)
+                .ToList();
+
+            claims.Add(new Claim(ClaimTypes.Name, usuario.Nome));
+
+            var identidade = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identidade)
+            );
+
+            TempData["Mensagem"] = "Perfil atualizado com sucesso!";
+
+            return RedirectToAction(nameof(Index));
+        }
+
     }
-}
 }
