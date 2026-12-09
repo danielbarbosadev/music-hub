@@ -35,25 +35,21 @@
                 <h2 class="secao-cabecalho">Navegue por categorias</h2>
                 <ul class="generos lista-limpa" role="list">
                     <li class="genero">
-                        <img src="~/imgs/btn-RockGuitarra.svg" alt="" width="28"
-                             height="28"><span>Rock</span>
+                        <img src="~/imgs/btn-RockGuitarra.svg" alt="" width="28" height="28"><span>Rock</span>
                     </li>
                     <li class="genero">
-                        <img src="~/imgs/btn-PopEstrela.svg" alt="" width="28"
-                             height="28"><span>Pop</span>
+                        <img src="~/imgs/btn-PopEstrela.svg" alt="" width="28" height="28"><span>Pop</span>
                     </li>
                     <li class="genero">
                         <img src="~/imgs/btn-EletronicaRapDisco.svg" alt="" width="28"
                              height="28"><span>Eletrônica</span>
                     </li>
                     <li class="genero">
-                        <img src="~/imgs/btn-EletronicaRapMic.svg" alt="" width="28"
-                             height="28"><span>Rap</span>
+                        <img src="~/imgs/btn-EletronicaRapMic.svg" alt="" width="28" height="28"><span>Rap</span>
                     </li>
                     <li>
                         <a class="genero genero--acervo" href="#acervo">
-                            <img src="~/imgs/btn-pastaComNota.svg" alt=""
-                                 width="28" height="28"><span>Acervo</span>
+                            <img src="~/imgs/btn-pastaComNota.svg" alt="" width="28" height="28"><span>Acervo</span>
                         </a>
                     </li>
                 </ul>
@@ -61,19 +57,23 @@
             <section class="bloco" id="musicas-populares">
                 <h2 class="secao-cabecalho">Músicas populares</h2>
                 <div class="grade-cartoes">
-                    @{int limiteMusicasSecao = 0;}
-                    @foreach(var musica in Model.Musicas)
+                    @{
+                        int limiteMusicasSecao = 0;
+                    }
+                    @foreach (var musica in Model.Musicas)
                     {
                         <article class="cartao-midia">
                             <a href="">
-                                <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240"
-                                    loading="lazy" decoding="async">
+                                <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
+                                     decoding="async">
                                 <h3>@musica.NomeMusica</h3>
+                                <p>@musica.IdArtistaNavigation.Nome</p>
+                                <p>@musica.DataLancamento!.Value.ToString("yyyy")</p>
                             </a>
                         </article>
 
                         limiteMusicasSecao++;
-                        if(limiteMusicasSecao >= 4) break;
+                        if (limiteMusicasSecao >= 4) break;
                     }
                 </div>
             </section>
@@ -88,8 +88,8 @@
                                  loading="lazy" decoding="async">
                             <div>
                                 <h3>Clássicos do Rock</h3>
-                            <p class="texto-suave">42 músicas</p>
-                        </a>
+                                <p class="texto-suave">42 músicas</p>
+                            </a>
                         </div>
                     </li>
                 </ul>
@@ -99,16 +99,15 @@
                 <ul class="menu-acervo lista-limpa" role="list">
                     <li>
                         <a href="#descobrir-albuns">
-                            <img src="~/imgs/explorarMenu-albuns.svg" alt="" width="22"
-                                 height="22"><span>Álbuns</span><img src="~/imgs/explorarMenu-setaDireita.svg" alt=""
-                                                                width="8" height="14">
+                            <img src="~/imgs/explorarMenu-albuns.svg" alt="" width="22" height="22"><span>Álbuns</span><img
+                            src="~/imgs/explorarMenu-setaDireita.svg" alt="" width="8" height="14">
                         </a>
                     </li>
                     <li>
                         <a href="~/tela-artista/Artista.html">
-                            <img src="~/imgs/explorarMenu-artistas.svg" alt=""
-                                 width="22" height="22"><span>Artistas</span><img
-                            src="~/imgs/explorarMenu-setaDireita.svg" alt="" width="8" height="14">
+                            <img src="~/imgs/explorarMenu-artistas.svg" alt="" width="22"
+                                 height="22"><span>Artistas</span><img src="~/imgs/explorarMenu-setaDireita.svg" alt=""
+                                                                  width="8" height="14">
                         </a>
                     </li>
                     <li>
@@ -126,13 +125,15 @@
     <section class="bloco" id="descobrir-albuns">
         <h2 class="secao-cabecalho">Descubra novos álbuns</h2>
         <div class="grade-cartoes grade-cartoes--seis">
-            @{int limiteAlbunsSecao = 0;}
-            @foreach(var album in Model.Albuns)
+            @{
+                int limiteAlbunsSecao = 0;
+            }
+            @foreach (var album in Model.Albuns)
             {
                 <article class="cartao-midia">
                     <a asp-controller="Album" asp-action="Detalhes" asp-route-id="@album.IdAlbum">
                         <img src="@album.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
-                            decoding="async">
+                             decoding="async">
                         <h3>@album.NomeAlbum</h3>
                     </a>
                     <p>@album.IdArtistaNavigation.Nome</p>
@@ -140,7 +141,7 @@
                 </article>
 
                 limiteAlbunsSecao++;
-                if(limiteAlbunsSecao >= 4) break;
+                if (limiteAlbunsSecao >= 4) break;
             }
         </div>
     </section>
