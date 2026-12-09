@@ -5,4 +5,6 @@ public class AlbumDetalhesViewModel
     public string NomeArtista { get; set; } = string.Empty;
     public bool Favoritado { get; set; }
     public List<FaixaViewModel> Faixas { get; set; } = new();
+
+    public string CaminhoFoto { get; set; } = string.Empty;
 }

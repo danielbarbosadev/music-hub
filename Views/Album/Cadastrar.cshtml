@@ -1,0 +1,50 @@
+@model Album
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Cadastrar Álbum";
+}
+
+<main class="gerenciar-musica">
+
+    <h1>Cadastrar álbum</h1>
+
+    <p>Cadastre um novo álbum no MusicHub.</p>
+
+    <form asp-action="Cadastrar" method="post" class="cadastrar">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"></div>
+
+        <div class="campo-formulario">
+            <label asp-for="NomeAlbum">Nome do álbum</label>
+            <input asp-for="NomeAlbum" />
+            <span asp-validation-for="NomeAlbum"></span>
+        </div>
+
+        <div class="campo-formulario">
+            <label asp-for="IdArtista">Artista</label>
+            <select asp-for="IdArtista" asp-items="ViewBag.Artistas">
+                <option value="">Selecione um artista</option>
+            </select>
+            <span asp-validation-for="IdArtista"></span>
+        </div>
+
+        <div class="campo-formulario">
+            <label asp-for="DataLancamento">Data de lançamento</label>
+            <input asp-for="DataLancamento" type="date" />
+            <span asp-validation-for="DataLancamento"></span>
+        </div>
+
+        <div class="campo-formulario">
+            <label asp-for="CaminhoFoto">Caminho da foto</label>
+            <input asp-for="CaminhoFoto" placeholder="/imgs/nome-da-imagem.jpg" />
+            <span asp-validation-for="CaminhoFoto"></span>
+        </div>
+
+        <button type="submit">Adicionar álbum</button>
+
+    </form>
+
+</main>

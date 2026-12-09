@@ -4,7 +4,9 @@ using System.Diagnostics;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using music_hub.Data;
@@ -27,7 +29,8 @@ namespace music_hub.Controllers
             return View();
         }
 
-
+        [Authorize(Roles = "Ouvinte, Admin")]
+        [HttpGet]
         public async Task<IActionResult> Detalhes(int id)
         {
             var album = await _context.Album
@@ -35,6 +38,7 @@ namespace music_hub.Controllers
                 .Select(a => new
                 {
                     a.NomeAlbum,
+                    a.CaminhoFoto,
                     NomeArtista = a.IdArtistaNavigation.Nome
                 })
                 .FirstOrDefaultAsync();
@@ -63,12 +67,14 @@ namespace music_hub.Controllers
                 IdAlbum = id,
                 NomeAlbum = album.NomeAlbum,
                 NomeArtista = album.NomeArtista,
+                CaminhoFoto = album.CaminhoFoto ?? string.Empty,
                 Favoritado = favoritado,
                 Faixas = faixas
             });
         }
 
         // Alterna o favorito: se o álbum já está nos favoritos, remove; senão, adiciona.
+        [Authorize(Roles = "Ouvinte, Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Favoritar(int id)
@@ -111,9 +117,170 @@ namespace music_hub.Controllers
         private int? ObterIdUsuarioLogado()
         {
             var valor = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            // return int.TryParse(valor, out var id) ? id : null;
-            return 1; // Usuário teste
+            return int.TryParse(valor, out var id) ? id : null;
         }
 
+        // CADASTRAR ÁLBUM
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Cadastrar()
+        {
+            await CarregarArtistasAsync();
+
+            return View();
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cadastrar(Album album)
+        {
+            ModelState.Remove(nameof(album.IdArtistaNavigation));
+
+            // Validar nome do álbum
+            if (string.IsNullOrWhiteSpace(album.NomeAlbum))
+            {
+                ModelState.AddModelError(
+                    nameof(album.NomeAlbum),
+                    "Informe o nome do álbum.");
+            }
+
+            // Validar caminho da foto
+            if (string.IsNullOrWhiteSpace(album.CaminhoFoto))
+            {
+                ModelState.AddModelError(
+                    nameof(album.CaminhoFoto),
+                    "Informe o caminho da foto.");
+            }
+
+            // Validar data de lançamento
+            if (!album.DataLancamento.HasValue || album.DataLancamento.Value == default)
+            {
+                ModelState.AddModelError(
+                    nameof(album.DataLancamento),
+                    "Informe a data de lançamento.");
+            }
+
+            // Verificar se o artista existe
+            bool artistaExiste = await _context.Artista
+                .AnyAsync(a => a.IdArtista == album.IdArtista);
+
+            if (!artistaExiste)
+            {
+                ModelState.AddModelError(
+                    nameof(album.IdArtista),
+                    "Selecione um artista válido.");
+            }
+
+            // Verificar se o artista já tem um álbum com esse nome
+            if (artistaExiste && !string.IsNullOrWhiteSpace(album.NomeAlbum))
+            {
+                bool albumDuplicado = await _context.Album.AnyAsync(a =>
+                    a.IdArtista == album.IdArtista &&
+                    a.NomeAlbum == album.NomeAlbum.Trim());
+
+                if (albumDuplicado)
+                {
+                    ModelState.AddModelError(
+                        nameof(album.NomeAlbum),
+                        "Este artista já possui um álbum com esse nome.");
+                }
+            }
+
+            // Verificar se existem erros
+            if (!ModelState.IsValid)
+            {
+                await CarregarArtistasAsync(album.IdArtista);
+
+                return View(album);
+            }
+
+            // Salvar álbum no banco
+            album.NomeAlbum = album.NomeAlbum.Trim();
+            album.CaminhoFoto = album.CaminhoFoto?.Trim();
+
+            _context.Album.Add(album);
+
+            await _context.SaveChangesAsync();
+
+            TempData["Mensagem"] = "Álbum cadastrado com sucesso!";
+
+            return RedirectToAction(nameof(Excluir));
+        }
+
+        // EXIBIR ÁLBUNS PARA EXCLUSÃO
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Excluir()
+        {
+            var albuns = await _context.Album
+                .AsNoTracking()
+                .Include(a => a.IdArtistaNavigation)
+                .Include(a => a.Musica)
+                .OrderBy(a => a.NomeAlbum)
+                .ToListAsync();
+
+            return View(albuns);
+        }
+
+        // EXCLUIR ÁLBUM
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Excluir(int id)
+        {
+            var album = await _context.Album
+                .Include(a => a.Musica)
+                .Include(a => a.IdOuvinte)
+                .FirstOrDefaultAsync(a => a.IdAlbum == id);
+
+            if (album == null)
+            {
+                return NotFound();
+            }
+
+            // As músicas continuam cadastradas, apenas ficam sem álbum
+            foreach (var musica in album.Musica)
+            {
+                musica.IdAlbum = null;
+            }
+
+            // Remover vínculos com favoritos
+            album.IdOuvinte.Clear();
+
+            _context.Album.Remove(album);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                TempData["Mensagem"] = "Álbum excluído com sucesso!";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Erro"] = "Não foi possível excluir este álbum.";
+            }
+
+            return RedirectToAction(nameof(Excluir));
+        }
+
+        // CARREGAR ARTISTAS NO SELECT
+
+        private async Task CarregarArtistasAsync(int? artistaSelecionado = null)
+        {
+            var artistas = await _context.Artista
+                .AsNoTracking()
+                .OrderBy(a => a.Nome)
+                .ToListAsync();
+
+            ViewBag.Artistas = new SelectList(
+                artistas,
+                "IdArtista",
+                "Nome",
+                artistaSelecionado);
+        }
     }
 }

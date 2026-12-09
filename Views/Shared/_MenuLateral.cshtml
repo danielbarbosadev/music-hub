@@ -35,6 +35,17 @@
             <span>Gerenciar Músicas</span>
         </a>
 
+        <a asp-controller="Album" asp-action="Cadastrar"
+           class="item-menu @(controllerAtual == "Album" && actionAtual == "Cadastrar" ? "ativo" : "")">
+            <span>Cadastrar Álbum</span>
+        </a>
+
+        <a asp-controller="Album" asp-action="Excluir"
+           class="item-menu @(controllerAtual == "Album" && actionAtual == "Excluir" ? "ativo" : "")">
+            <span>Gerenciar Álbum</span>
+        </a>
+
+
     </nav>
 
     <form class="form-botao-sair" asp-controller="Login" asp-action="Logout" method="post">

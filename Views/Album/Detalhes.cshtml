@@ -16,7 +16,9 @@
 }
 <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
     <section class="ficha painel" aria-labelledby="titulo-acervo">
-        <img src="~/imgs/album-cover.jpg" alt="" class="capa ficha-capa" width="208" height="208">
+        <img src="@(string.IsNullOrWhiteSpace(Model.CaminhoFoto)
+            ? Url.Content("~/imgs/album-cover.jpg")
+            : Url.Content(Model.CaminhoFoto))" alt="" class="capa ficha-capa" width="208" height="208">
         <div class="ficha-info">
             <p class="ficha-categoria">Álbum</p>
             <h1 id="titulo-acervo">@Model.NomeAlbum</h1>
