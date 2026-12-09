@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
 using music_hub.Data;
 using music_hub.ViewModels;
 
@@ -96,5 +95,40 @@ namespace music_hub.Controllers
             // Envia as playlists para a View
             return View(playlists);
         }
+
+        // EXIBIR DADOS PARA EDIÇÃO DO PERFIL
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Editar()
+        {
+            var idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(idUsuario, out int id))
+            {
+                return Unauthorized();
+            }
+
+            var usuario = await _context.Usuario
+                .Include(u => u.Ouvinte)
+                .Include(u => u.Admin)
+                .FirstOrDefaultAsync(u => u.IdUsuario == id);
+
+            if (usuario == null)
+            {
+                return NotFound();
+            }
+
+            var model = new EditarUsuarioViewModel
+            {
+                IdUsuario = usuario.IdUsuario,
+                Nome = usuario.Nome,
+                Email = usuario.Email,
+                CaminhoFoto = usuario.CaminhoFoto,
+                Celular = usuario.Ouvinte?.Celular
+            };
+
+            return View(model);
+        }
     }
+}
 }

@@ -1,0 +1,39 @@
+.ficha--pessoa
+{
+    position: relative;   
+}
+
+.ficha-acoes
+{
+    position: absolute;
+    right: 25px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ficha-acoes a
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 40px;
+    height: 40px;
+
+    border: 1px solid #A6A6A6;
+    border-radius: 50%;
+}
+
+.ficha-acoes img
+{
+    width: 20px;
+    height: 20px;
+}
+
+.ficha-acoes a:hover
+{
+    background-color: var(--cor-superficie-suave);
+    transition: 0.3s;
+}
+
+

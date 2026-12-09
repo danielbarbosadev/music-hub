@@ -1,8 +1,12 @@
 @model music_hub.ViewModels.PerfilViewModel
 
 @{
-    Layout = null;
     ViewData["Title"] = "- Meu Perfil";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/perfil.css">
+    <link rel="stylesheet" href="~/css/global.css">
 }
 
 <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
@@ -10,7 +14,8 @@
     <!-- Informações do perfil -->
     <section class="ficha ficha--pessoa painel" aria-labelledby="perfil">
 
-        <img src="@(string.IsNullOrEmpty(Model.Usuario.CaminhoFoto) ? "/imgs/perfil-padrao.svg" : Model.Usuario.CaminhoFoto)" alt="Foto de perfil" class="avatar ficha-capa" width="150" height="150">
+        <img src="@(string.IsNullOrEmpty(Model.Usuario.CaminhoFoto) ? "/imgs/perfil-padrao.svg" : Model.Usuario.CaminhoFoto)"
+             alt="Foto de perfil" class="avatar ficha-capa" width="150" height="150">
 
         <div class="ficha-info">
 
@@ -28,17 +33,15 @@
                     @Model.Playlists.Count playlists disponíveis
                 </li>
 
-                <li>
-                    @Model.Usuario.TipoUsuario
-                </li>
-
             </ul>
 
+            <div class="ficha-acoes">
+                <a asp-action="Editar" asp-controller="Perfil">
+                    <img src="~/imgs/icone-editar.svg" alt="botão de editar">
+                </a>
+            </div>
         </div>
 
-        <div class="ficha-acoes">
-            <a href="/Perfil/Editar" class="botao botao--contorno botao--icone perfil-opcao" aria-label="Editar perfil">⚙︎</a>
-        </div>
 
     </section>
 
