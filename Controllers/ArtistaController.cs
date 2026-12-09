@@ -1,4 +1,4 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using music_hub.Data;
@@ -16,14 +16,26 @@ namespace music_hub.Controllers
         }
 
         // EXIBIR PÁGINA INICIAL
-        [HttpGet]
-        public IActionResult Index()
+        [Authorize(Roles = "Ouvinte, Admin")]
+        [HttpGet("/Artista/{id:int}")]
+        public async Task<IActionResult> Index(int id)
         {
-            return RedirectToAction(nameof(Excluir));
+            var artista = await _context.Artista
+                .Include(a => a.Musica)
+                .Include(a => a.Album)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.IdArtista == id);
+
+            if (artista == null)
+            {
+                return NotFound();
+            }
+
+            return View(artista);
         }
 
         // EXIBIR FORMULÁRIO DE CADASTRO
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Cadastrar()
         {
@@ -31,7 +43,7 @@ namespace music_hub.Controllers
         }
 
         // CADASTRAR ARTISTA
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cadastrar(Artista artista)
@@ -105,7 +117,7 @@ namespace music_hub.Controllers
         }
 
         // EXIBIR ARTISTAS CADASTRADOS
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Excluir()
         {
@@ -118,7 +130,7 @@ namespace music_hub.Controllers
         }
 
         // EXCLUIR ARTISTA
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Excluir(int id)
@@ -137,13 +149,11 @@ namespace music_hub.Controllers
             {
                 await _context.SaveChangesAsync();
 
-                TempData["Mensagem"] =
-                    "Artista excluído com sucesso!";
+                TempData["Mensagem"] = "Artista excluído com sucesso!";
             }
             catch (DbUpdateException)
             {
-                TempData["Erro"] =
-                    "Não foi possível excluir este artista, pois existem músicas ou álbuns vinculados.";
+                TempData["Erro"] = "Não foi possível excluir este artista, pois existem músicas ou álbuns vinculados.";
             }
 
             return RedirectToAction(nameof(Excluir));

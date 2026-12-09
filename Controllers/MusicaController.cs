@@ -1,4 +1,4 @@
-
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
@@ -18,17 +18,33 @@ namespace music_hub.Controllers
         }
 
         // EXIBIR PÁGINA INICIAL
-
-        [HttpGet]
-        public IActionResult Index()
+        [Authorize(Roles = "Ouvinte, Admin")]
+        [HttpGet("/Musica/{id:int}")]
+        public async Task<IActionResult> Index(int id)
         {
-            return View();
-        }
+            var musica = await _context.Musica
+                .Include(m => m.IdArtistaNavigation)
+                .Include(m => m.Album)
+                .FirstOrDefaultAsync(m => m.IdMusica == id);
 
+            if (musica == null)
+            {
+                return NotFound();
+            }
+
+            var idOuvinte = ObterIdUsuarioLogado();
+
+            ViewBag.Favoritado = idOuvinte.HasValue &&
+                await _context.Ouvinte.AnyAsync(o =>
+                    o.IdOuvinte == idOuvinte.Value &&
+                    o.IdMusica.Any(m => m.IdMusica == id));
+
+            return View(musica);
+        }
 
         // CADASTRAR MÚSICA
 
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Cadastrar()
         {
@@ -38,7 +54,7 @@ namespace music_hub.Controllers
         }
 
 
-        // [Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cadastrar(Musica musica)
@@ -66,7 +82,7 @@ namespace music_hub.Controllers
 
             // Validar data de lançamento
 
-            if (musica.DataLancamento == default)
+            if (!musica.DataLancamento.HasValue || musica.DataLancamento.Value == default)
             {
                 ModelState.AddModelError(
                     nameof(musica.DataLancamento),
@@ -147,7 +163,7 @@ namespace music_hub.Controllers
 
         // EXIBIR MÚSICAS PARA EXCLUSÃO
 
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Excluir()
         {
@@ -168,11 +184,11 @@ namespace music_hub.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        //[Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Excluir(int id)
         {
             var musica = await _context.Musica
-                .Include(m => m.IdPlaylist)
+                .Include(m => m.MusicaPlaylist)
                 .Include(m => m.IdOuvinte)
                 .FirstOrDefaultAsync(m => m.IdMusica == id);
 
@@ -182,7 +198,7 @@ namespace music_hub.Controllers
             }
 
             // Remover vínculos com playlists
-            musica.IdPlaylist.Clear();
+            _context.MusicaPlaylist.RemoveRange(musica.MusicaPlaylist);
 
             // Remover vínculos com favoritos
             musica.IdOuvinte.Clear();
@@ -225,6 +241,7 @@ namespace music_hub.Controllers
                 albumSelecionado);
         }
 
+        [Authorize(Roles = "Ouvinte, Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Favoritar(int id)
@@ -240,7 +257,7 @@ namespace music_hub.Controllers
             // Só ouvintes têm favoritos (FAVORITO_ALBUM referencia OUVINTE).
             if (ouvinte is null)
                 return StatusCode(StatusCodes.Status403Forbidden,
-                    new { mensagem = "Apenas ouvintes podem favoritar álbuns." });
+                    new { mensagem = "Apenas ouvintes podem favoritar músicas." });
 
             var favorito = ouvinte.IdMusica.FirstOrDefault();
             bool favoritado;
@@ -266,9 +283,9 @@ namespace music_hub.Controllers
 
         private int? ObterIdUsuarioLogado()
         {
-            //var valor = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            // return int.TryParse(valor, out var id) ? id : null;
-            return 1; // Usuário teste
+            var valor = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            return int.TryParse(valor, out var id) ? id : null;
         }
     }
 }
