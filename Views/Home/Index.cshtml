@@ -61,6 +61,7 @@
             <section class="bloco" id="musicas-populares">
                 <h2 class="secao-cabecalho">Músicas populares</h2>
                 <div class="grade-cartoes">
+                    @{int limiteMusicasSecao = 0;}
                     @foreach(var musica in Model.Musicas)
                     {
                         <article class="cartao-midia">
@@ -70,6 +71,9 @@
                                 <h3>@musica.NomeMusica</h3>
                             </a>
                         </article>
+
+                        limiteMusicasSecao++;
+                        if(limiteMusicasSecao >= 4) break;
                     }
                 </div>
             </section>
@@ -122,6 +126,7 @@
     <section class="bloco" id="descobrir-albuns">
         <h2 class="secao-cabecalho">Descubra novos álbuns</h2>
         <div class="grade-cartoes grade-cartoes--seis">
+            @{int limiteAlbunsSecao = 0;}
             @foreach(var album in Model.Albuns)
             {
                 <article class="cartao-midia">
@@ -133,6 +138,9 @@
                     <p>@album.IdArtistaNavigation.Nome</p>
                     <p>@album.DataLancamento!.Value.ToString("yyyy")</p>
                 </article>
+
+                limiteAlbunsSecao++;
+                if(limiteAlbunsSecao >= 4) break;
             }
         </div>
     </section>
