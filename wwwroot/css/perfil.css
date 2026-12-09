@@ -36,4 +36,196 @@
     transition: 0.3s;
 }
 
+.pagina-editar-perfil {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding-top: var(--espaco-6);
+    padding-bottom: var(--espaco-7);
+}
 
+.cabecalho-editar {
+    margin-bottom: var(--espaco-6);
+}
+
+.cabecalho-editar h1 {
+    margin-bottom: var(--espaco-2);
+    color: var(--cor-texto);
+    font-size: clamp(2rem, 5vw, 2.8rem);
+}
+
+.descricao-editar {
+    color: var(--cor-texto-suave);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.formulario-editar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-6);
+    width: 100%;
+    padding: var(--espaco-6);
+    background-color: var(--cor-superficie);
+    border: var(--borda);
+    border-radius: var(--raio-painel);
+}
+
+.foto-perfil-editar {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-5);
+    padding-bottom: var(--espaco-6);
+    border-bottom: var(--borda);
+}
+
+.foto-perfil-editar img {
+    flex-shrink: 0;
+    width: 7.5rem;
+    height: 7.5rem;
+    object-fit: cover;
+    border-radius: var(--raio-pilula);
+    border: var(--borda);
+}
+
+.info-foto {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espaco-3);
+    flex: 1;
+    min-width: 0;
+}
+
+.info-foto h2 {
+    margin: 0;
+    color: var(--cor-texto);
+    font-size: 1.1rem;
+}
+
+.label-arquivo {
+    color: var(--cor-texto);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.input-arquivo {
+    width: 100%;
+    max-width: 25rem;
+    color: var(--cor-texto-suave);
+    font-family: var(--fonte);
+    font-size: 0.85rem;
+}
+
+.input-arquivo::file-selector-button {
+    min-height: var(--alvo-controle);
+    padding: var(--espaco-2) var(--espaco-4);
+    margin-right: var(--espaco-2);
+    background-color: var(--cor-primaria);
+    border: none;
+    border-radius: var(--raio-campo);
+    color: var(--cor-sobre-escuro);
+    font-family: var(--fonte);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transicao-cor);
+}
+
+.input-arquivo::file-selector-button:hover {
+    background-color: var(--cor-primaria-hover);
+}
+
+.campos-editar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+}
+
+.campo-editar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+}
+
+.campo-editar label {
+    color: var(--cor-texto);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.input-editar {
+    width: 100%;
+    min-height: var(--alvo-controle);
+    padding: var(--espaco-3) var(--espaco-4);
+    background-color: var(--cor-superficie-suave);
+    border: var(--borda-campo);
+    border-radius: var(--raio-campo);
+    color: var(--cor-texto);
+    font-family: var(--fonte);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color var(--transicao-cor), box-shadow var(--transicao-cor);
+}
+
+.input-editar:focus {
+    background-color: var(--cor-superficie);
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 3px rgba(137, 40, 5, 0.12);
+}
+
+.input-editar::placeholder {
+    color: var(--cor-texto-suave);
+}
+
+.acoes-editar {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding-top: var(--espaco-5);
+    border-top: var(--borda);
+}
+
+.botao-salvar {
+    min-height: var(--alvo-controle);
+    padding: var(--espaco-3) var(--espaco-5);
+    background-color: var(--cor-primaria);
+    border: 1px solid var(--cor-primaria);
+    border-radius: var(--raio-campo);
+    color: var(--cor-sobre-escuro);
+    font-family: var(--fonte);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transicao-cor);
+}
+
+.botao-salvar:hover {
+    background-color: var(--cor-primaria-hover);
+}
+
+.botao-cancelar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--alvo-controle);
+    padding: var(--espaco-3) var(--espaco-4);
+    color: var(--cor-link);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--transicao-cor);
+}
+
+.botao-cancelar:hover {
+    color: var(--cor-primaria);
+    text-decoration: underline;
+}
+
+.mensagem-erro,
+.erros-editar {
+    color: #c62828;
+    font-size: 0.85rem;
+}
+
+.erros-editar:empty {
+    display: none;
+}
