@@ -24,6 +24,7 @@ namespace music_hub.Controllers
         {
             var musica = await _context.Musica
                 .Include(m => m.IdArtistaNavigation)
+                .Include(m => m.IdCategoriaNavigation)
                 .Include(m => m.Album)
                 .FirstOrDefaultAsync(m => m.IdMusica == id);
 
@@ -61,6 +62,7 @@ namespace music_hub.Controllers
         {
 
             ModelState.Remove(nameof(musica.IdArtistaNavigation));
+            ModelState.Remove(nameof(musica.IdCategoriaNavigation));
 
             // Validar nome da música
 
@@ -121,6 +123,18 @@ namespace music_hub.Controllers
                     "Selecione um artista válido.");
             }
 
+            // Verificar se a categoria existe
+
+            bool categoriaExiste = await _context.Categoria
+                .AnyAsync(c => c.IdCategoria == musica.IdCategoria);
+
+            if (!categoriaExiste)
+            {
+                ModelState.AddModelError(
+                    nameof(musica.IdCategoria),
+                    "Selecione uma categoria válida.");
+            }
+
             // Verificar se o álbum pertence ao artista
 
             if (musica.IdAlbum.HasValue)
@@ -143,7 +157,8 @@ namespace music_hub.Controllers
             {
                 await CarregarListasAsync(
                     musica.IdArtista,
-                    musica.IdAlbum);
+                    musica.IdAlbum,
+                    musica.IdCategoria);
 
                 return View(musica);
             }
@@ -169,6 +184,7 @@ namespace music_hub.Controllers
         {
             List<Musica> musicas = await _context.Musica
                 .Include(m => m.IdArtistaNavigation)
+                .Include(m => m.IdCategoriaNavigation)
                 .Include(m => m.Album)
                 .OrderBy(m => m.NomeMusica)
                 .ToListAsync();
@@ -214,11 +230,12 @@ namespace music_hub.Controllers
         }
 
 
-        // CARREGAR ARTISTAS E ÁLBUNS NOS SELECTS
+        // CARREGAR ARTISTAS, ÁLBUNS E CATEGORIAS NOS SELECTS
 
         private async Task CarregarListasAsync(
             int? artistaSelecionado = null,
-            int? albumSelecionado = null)
+            int? albumSelecionado = null,
+            int? categoriaSelecionada = null)
         {
             var artistas = await _context.Artista
                 .OrderBy(a => a.Nome)
@@ -239,6 +256,16 @@ namespace music_hub.Controllers
                 "IdAlbum",
                 "NomeAlbum",
                 albumSelecionado);
+
+            var categorias = await _context.Categoria
+                .OrderBy(c => c.Nome)
+                .ToListAsync();
+
+            ViewBag.Categorias = new SelectList(
+                categorias,
+                "IdCategoria",
+                "Nome",
+                categoriaSelecionada);
         }
 
         [Authorize(Roles = "Ouvinte, Admin")]

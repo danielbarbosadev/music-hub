@@ -23,7 +23,7 @@
             <p class="ficha-categoria">Álbum</p>
             <h1 id="titulo-acervo">@Model.NomeAlbum</h1>
             <p class="ficha-autor">@Model.NomeArtista</p>
-            <p class="texto-suave">@Model.Faixas.Count músicas</p>
+            <p class="texto-suave">@Model.NomeCategoria · @Model.Faixas.Count músicas</p>
         </div>
         <div class="ficha-acoes">
             @Html.AntiForgeryToken()

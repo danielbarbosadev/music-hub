@@ -17,6 +17,7 @@
             <th>Foto</th>
             <th>Música</th>
             <th>Artista</th>
+            <th>Categoria</th>
             <th>Álbum</th>
             <th>Lançamento</th>
             <th>Spotify</th>
@@ -35,6 +36,8 @@
                 <td>@musica.NomeMusica</td>
 
                 <td>@musica.IdArtistaNavigation?.Nome</td>
+
+                <td>@musica.IdCategoriaNavigation?.Nome</td>
 
                 <td>@(musica.Album?.NomeAlbum ?? "Sem álbum")</td>
 
