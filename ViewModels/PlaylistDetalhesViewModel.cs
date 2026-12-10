@@ -7,6 +7,7 @@ public class PlaylistDetalhesViewModel
 
 public class FaixaViewModel
 {
+    public int IdMusica { get; set; }
     public int Posicao { get; set; }
     public string NomeMusica { get; set; } = "";
     public string? LinkSpotify { get; set; }

@@ -39,6 +39,7 @@
                     <th>Capa</th>
                     <th>Álbum</th>
                     <th>Artista</th>
+                    <th>Categoria</th>
                     <th>Lançamento</th>
                     <th>Músicas</th>
                     <th>Ação</th>
@@ -56,6 +57,8 @@
                         <td>@album.NomeAlbum</td>
 
                         <td>@album.IdArtistaNavigation?.Nome</td>
+
+                        <td>@album.IdCategoriaNavigation?.Nome</td>
 
                         <td>@(album.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")</td>
 

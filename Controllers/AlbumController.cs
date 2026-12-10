@@ -17,10 +17,12 @@ namespace music_hub.Controllers
     public class AlbumController : Controller
     {
         private readonly MusicHubContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-        public AlbumController(MusicHubContext context)
+        public AlbumController(MusicHubContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
         [HttpGet]
@@ -39,7 +41,8 @@ namespace music_hub.Controllers
                 {
                     a.NomeAlbum,
                     a.CaminhoFoto,
-                    NomeArtista = a.IdArtistaNavigation.Nome
+                    NomeArtista = a.IdArtistaNavigation.Nome,
+                    NomeCategoria = a.IdCategoriaNavigation.Nome
                 })
                 .FirstOrDefaultAsync();
 
@@ -53,6 +56,7 @@ namespace music_hub.Controllers
 
             var faixas = musicas.Select((musica, indice) => new FaixaViewModel
             {
+                IdMusica = musica.IdMusica,
                 Posicao = indice + 1,
                 NomeMusica = musica.NomeMusica,
                 LinkSpotify = musica.CaminhoAudio
@@ -67,6 +71,7 @@ namespace music_hub.Controllers
                 IdAlbum = id,
                 NomeAlbum = album.NomeAlbum,
                 NomeArtista = album.NomeArtista,
+                NomeCategoria = album.NomeCategoria,
                 CaminhoFoto = album.CaminhoFoto ?? string.Empty,
                 Favoritado = favoritado,
                 Faixas = faixas
@@ -126,7 +131,7 @@ namespace music_hub.Controllers
         [HttpGet]
         public async Task<IActionResult> Cadastrar()
         {
-            await CarregarArtistasAsync();
+            await CarregarListasAsync();
 
             return View();
         }
@@ -134,9 +139,10 @@ namespace music_hub.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cadastrar(Album album)
+        public async Task<IActionResult> Cadastrar([Bind("NomeAlbum,IdArtista,IdCategoria,DataLancamento")] Album album, IFormFile? foto)
         {
             ModelState.Remove(nameof(album.IdArtistaNavigation));
+            ModelState.Remove(nameof(album.IdCategoriaNavigation));
 
             // Validar nome do álbum
             if (string.IsNullOrWhiteSpace(album.NomeAlbum))
@@ -146,12 +152,10 @@ namespace music_hub.Controllers
                     "Informe o nome do álbum.");
             }
 
-            // Validar caminho da foto
-            if (string.IsNullOrWhiteSpace(album.CaminhoFoto))
+            var erroFoto = FotoUpload.Validar(foto, obrigatoria: true);
+            if (erroFoto != null)
             {
-                ModelState.AddModelError(
-                    nameof(album.CaminhoFoto),
-                    "Informe o caminho da foto.");
+                ModelState.AddModelError(nameof(foto), erroFoto);
             }
 
             // Validar data de lançamento
@@ -173,6 +177,17 @@ namespace music_hub.Controllers
                     "Selecione um artista válido.");
             }
 
+            // Verificar se a categoria existe
+            bool categoriaExiste = await _context.Categoria
+                .AnyAsync(c => c.IdCategoria == album.IdCategoria);
+
+            if (!categoriaExiste)
+            {
+                ModelState.AddModelError(
+                    nameof(album.IdCategoria),
+                    "Selecione uma categoria válida.");
+            }
+
             // Verificar se o artista já tem um álbum com esse nome
             if (artistaExiste && !string.IsNullOrWhiteSpace(album.NomeAlbum))
             {
@@ -191,18 +206,17 @@ namespace music_hub.Controllers
             // Verificar se existem erros
             if (!ModelState.IsValid)
             {
-                await CarregarArtistasAsync(album.IdArtista);
+                await CarregarListasAsync(album.IdArtista, album.IdCategoria);
 
                 return View(album);
             }
 
             // Salvar álbum no banco
             album.NomeAlbum = album.NomeAlbum.Trim();
-            album.CaminhoFoto = album.CaminhoFoto?.Trim();
 
             _context.Album.Add(album);
-
-            await _context.SaveChangesAsync();
+            await FotoUpload.SalvarCadastroAsync(
+                _context, foto, _environment, "Albuns", caminho => album.CaminhoFoto = caminho);
 
             TempData["Mensagem"] = "Álbum cadastrado com sucesso!";
 
@@ -218,6 +232,7 @@ namespace music_hub.Controllers
             var albuns = await _context.Album
                 .AsNoTracking()
                 .Include(a => a.IdArtistaNavigation)
+                .Include(a => a.IdCategoriaNavigation)
                 .Include(a => a.Musica)
                 .OrderBy(a => a.NomeAlbum)
                 .ToListAsync();
@@ -267,9 +282,11 @@ namespace music_hub.Controllers
             return RedirectToAction(nameof(Excluir));
         }
 
-        // CARREGAR ARTISTAS NO SELECT
+        // CARREGAR ARTISTAS E CATEGORIAS NOS SELECTS
 
-        private async Task CarregarArtistasAsync(int? artistaSelecionado = null)
+        private async Task CarregarListasAsync(
+            int? artistaSelecionado = null,
+            int? categoriaSelecionada = null)
         {
             var artistas = await _context.Artista
                 .AsNoTracking()
@@ -281,6 +298,17 @@ namespace music_hub.Controllers
                 "IdArtista",
                 "Nome",
                 artistaSelecionado);
+
+            var categorias = await _context.Categoria
+                .AsNoTracking()
+                .OrderBy(c => c.Nome)
+                .ToListAsync();
+
+            ViewBag.Categorias = new SelectList(
+                categorias,
+                "IdCategoria",
+                "Nome",
+                categoriaSelecionada);
         }
     }
 }

@@ -16,18 +16,9 @@
 
         @Html.AntiForgeryToken()
 
-        <div asp-validation-summary="All"></div>
+        <div asp-validation-summary="ModelOnly"></div>
 
-        @* FOTO *@
-        <div class="area-foto">
-            <label for="foto" class="campo-foto" id="campo-foto">
-                <img src="~/imgs/Vector-1.svg" alt="" srcset="" width="50px">
-                <p>Adicionar foto</p>
-                <span>Clique para selecionar uma imagem</span>
-            </label>
-
-            <input asp-for="CaminhoFoto" type="file" id="foto" accept=".jpg,.jpeg,.webp">
-        </div>
+        @await Html.PartialAsync("_CampoFotoCadastro", "~/imgs/Vector-1.svg")
 
         <div class="campo-formulario">
             <label asp-for="NomeMusica">Nome da música</label>
@@ -37,7 +28,8 @@
 
         <div class="campo-formulario">
             <label asp-for="IdArtista">Artista</label>
-            <select asp-for="IdArtista" asp-items="ViewBag.Artistas">
+            <select asp-for="IdArtista" asp-items="ViewBag.Artistas"
+                    data-fotos="@Json.Serialize(ViewBag.FotosArtistas).ToString()">
                 <option value="">Selecione um artista</option>
             </select>
             <span asp-validation-for="IdArtista"></span>
@@ -45,10 +37,19 @@
 
         <div class="campo-formulario">
             <label asp-for="IdAlbum">Álbum</label>
-            <select asp-for="IdAlbum" asp-items="ViewBag.Albuns">
+            <select asp-for="IdAlbum" asp-items="ViewBag.Albuns"
+                    data-albuns="@Json.Serialize(ViewBag.DadosAlbuns).ToString()">
                 <option value="">Nenhum álbum</option>
             </select>
             <span asp-validation-for="IdAlbum"></span>
+        </div>
+
+        <div class="campo-formulario">
+            <label asp-for="IdCategoria">Categoria</label>
+            <select asp-for="IdCategoria" asp-items="ViewBag.Categorias">
+                <option value="">Selecione uma categoria</option>
+            </select>
+            <span asp-validation-for="IdCategoria"></span>
         </div>
 
         <div class="campo-formulario">
@@ -68,3 +69,8 @@
     </form>
 
 </main>
+
+@section Scripts {
+    <script src="~/js/preview-foto.js" asp-append-version="true"></script>
+    <script src="~/js/cadastro-musica.js" asp-append-version="true"></script>
+}

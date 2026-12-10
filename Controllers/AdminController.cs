@@ -30,6 +30,7 @@ namespace music_hub.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> CadastrarAdmin(CadastrarAdminViewModel model)
         {
             bool emailExiste = await _context.Usuario.AnyAsync(u => u.Email == model.Email);
@@ -53,16 +54,10 @@ namespace music_hub.Controllers
                 }
             }
 
-            if (model.CaminhoFoto != null)
+            var erroFoto = FotoUpload.Validar(model.Foto);
+            if (erroFoto != null)
             {
-                var extensao = Path.GetExtension(model.CaminhoFoto.FileName).ToLower();
-
-                string[] extensoesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
-
-                if (!extensoesPermitidas.Contains(extensao))
-                {
-                    ModelState.AddModelError("Foto", "Formato de imagem inválido");
-                }
+                ModelState.AddModelError(nameof(model.Foto), erroFoto);
             }
 
             if (!ModelState.IsValid)
@@ -90,42 +85,10 @@ namespace music_hub.Controllers
                 TipoUsuario = "Admin"
             });
 
-            if (model.CaminhoFoto != null)
-            {
-                // Define a pasta onde as fotos serão armazenadas
-                // _environment.WebRootPath: retorna o caminho físico da pasta wwwroot
-                // Path.Combine(): combina as partes do caminho, utilizando os separadores adequados do sistema operacional.
-                // "imgs", "usuarios" -> são as subpastas onde as imagens serão armazenadas.
-                var pasta = Path.Combine(_environment.WebRootPath, "imgs", "usuarios");
-
-                // Cria a pasta caso ela não exista
-                Directory.CreateDirectory(pasta);
-
-                // Obtém a extensão da imagem (que já validamos antes)
-                var extensao = Path.GetExtension(model.CaminhoFoto.FileName).ToLower();
-
-                // gera um nome único para a imagem
-                var nomeArquivo = Guid.NewGuid().ToString() + extensao;
-
-                // Monta o caminho completo do arquivo
-                var caminho = Path.Combine(pasta, nomeArquivo);
-
-                // Salva a imagem
-                // FileStream: classe utilizada para realizar operações de leitura e escrita em arquivos
-                // FileMode.Create: cria um novo arquivo ou sobrescreve um arquivo existente
-                using (var stream = new FileStream(caminho, FileMode.Create))
-                {
-                    // CopyToAsync(stream): copia o conteúdo da foto (que o usuário enviou: model.Foto) enviada para o arquivo
-                    await model.CaminhoFoto.CopyToAsync(stream);
-                }
-
-                // Define o caminho da foto no banco de dados
-                usuario.CaminhoFoto = "/imgs/usuarios/" + nomeArquivo;
-            }
-            
             _context.Usuario.Add(usuario);
+            await FotoUpload.SalvarCadastroAsync(
+                _context, model.Foto, _environment, "Usuarios", caminho => usuario.CaminhoFoto = caminho);
 
-            await _context.SaveChangesAsync();
             TempData["Sucesso"] = "Administrador cadastrado com sucesso";
 
             return RedirectToAction(nameof(CadastrarAdmin));

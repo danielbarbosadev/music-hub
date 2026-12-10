@@ -116,21 +116,5 @@
 </section>
 
 @section Scripts {
-    <script>
-        document.getElementById("Foto").addEventListener("change", function () {
-
-            const arquivo = this.files[0];
-
-            if (arquivo) {
-                const leitor = new FileReader();
-
-                leitor.onload = function (e) {
-                    document.getElementById("preview-foto").src = e.target.result;
-                };
-
-                leitor.readAsDataURL(arquivo);
-            }
-
-        });
-    </script>
+    <script src="~/js/preview-foto.js" asp-append-version="true"></script>
 }

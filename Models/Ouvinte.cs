@@ -17,6 +17,8 @@ public partial class Ouvinte
 
     public string TipoUsuario { get; set; } = null!;
 
+    public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
+
     public virtual ICollection<Seguidor> Seguidor { get; set; } = new List<Seguidor>();
 
     public virtual Usuario Usuario { get; set; } = null!;
