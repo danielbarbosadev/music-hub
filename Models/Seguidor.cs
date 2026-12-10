@@ -9,7 +9,7 @@ public partial class Seguidor
 
     public int IdArtista { get; set; }
 
-    public DateOnly? DataSeguir { get; set; }
+    public DateTime DataSeguir { get; set; }
 
     public virtual Artista IdArtistaNavigation { get; set; } = null!;
 

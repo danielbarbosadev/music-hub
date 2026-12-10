@@ -1,0 +1,61 @@
+@model IEnumerable<Artista>
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Gerenciar Artistas";
+}
+
+
+    <main class="gerenciar-musica">
+
+        <h1>Gerenciar artistas</h1>
+
+        <p>Visualize e exclua os artistas cadastrados no MusicHub.</p>
+
+        @if (TempData["Mensagem"] != null)
+        {
+            <div class="mensagem-sucesso">
+                @TempData["Mensagem"]
+            </div>
+        }
+
+        @if (TempData["Erro"] != null)
+        {
+            <div class="mensagem-erro">
+                @TempData["Erro"]
+            </div>
+        }
+
+        <a asp-action="Cadastrar" class="btn-gerenciar">Adicionar novo artista</a>
+
+        <div class="lista-artistas">
+
+            @foreach (var artista in Model)
+            {
+                <div class="campo-formulario">
+                    
+                    @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+                    {
+                        <img src="@artista.CaminhoFoto" alt="Foto de @artista.Nome" class="foto-artista" />
+                    }
+
+                    <label>@artista.Nome</label>
+
+                    <form asp-action="Excluir" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="id" value="@artista.IdArtista" />
+
+                        <button type="submit">
+                            Excluir
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+
+        </div>
+
+    </main>

@@ -1,0 +1,116 @@
+@model music_hub.ViewModels.EditarUsuarioViewModel
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Editar Perfil";
+}
+
+<main id="conteudo" class="pagina container pilha-secoes pagina-editar-perfil" tabindex="-1">
+
+    <header class="cabecalho-editar">
+        <h1>Editar perfil</h1>
+        <p class="descricao-editar">
+            Atualize suas informações pessoais e personalize seu perfil.
+        </p>
+    </header>
+
+    <form asp-action="Admin"
+          asp-controller="Perfil"
+          method="post"
+          enctype="multipart/form-data"
+          class="formulario-editar">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="IdUsuario" type="hidden">
+
+        <div asp-validation-summary="ModelOnly"
+             class="erros-editar"></div>
+
+        <section class="foto-perfil-editar">
+
+            <img id="preview-foto"
+                 src="@(string.IsNullOrWhiteSpace(Model.CaminhoFotoAtual)
+                    ? Url.Content("~/imgs/user-perfil.svg")
+                    : Url.Content(Model.CaminhoFotoAtual))"
+                 alt="Foto de perfil atual"
+                 width="120"
+                 height="120">
+
+            <div class="info-foto">
+
+                <h2>Foto de perfil</h2>
+
+                <label asp-for="Foto" class="label-arquivo">
+                    Escolher nova foto
+                </label>
+
+                <input asp-for="Foto"
+                       type="file"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       class="input-arquivo">
+
+                <span asp-validation-for="Foto"
+                      class="mensagem-erro"></span>
+
+            </div>
+
+        </section>
+
+        <section class="campos-editar">
+
+            <div class="campo-editar">
+                <label asp-for="Nome"></label>
+                <input asp-for="Nome"
+                       class="input-editar"
+                       autocomplete="name"
+                       placeholder="Digite seu nome">
+                <span asp-validation-for="Nome"
+                      class="mensagem-erro"></span>
+            </div>
+
+            <div class="campo-editar">
+                <label asp-for="Email"></label>
+                <input asp-for="Email"
+                       type="email"
+                       class="input-editar"
+                       autocomplete="email"
+                       placeholder="Digite seu e-mail">
+                <span asp-validation-for="Email"
+                      class="mensagem-erro"></span>
+            </div>
+
+            <div class="campo-editar">
+                <label asp-for="Celular"></label>
+                <input asp-for="Celular"
+                       type="tel"
+                       class="input-editar"
+                       autocomplete="tel"
+                       placeholder="(00) 00000-0000">
+                <span asp-validation-for="Celular"
+                      class="mensagem-erro"></span>
+            </div>
+
+        </section>
+
+        <div class="acoes-editar">
+
+            <button type="submit" class="botao-salvar">
+                Salvar alterações
+            </button>
+
+            <a asp-action="Index"
+               asp-controller="Perfil"
+               class="botao-cancelar">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/preview-foto.js" asp-append-version="true"></script>
+}

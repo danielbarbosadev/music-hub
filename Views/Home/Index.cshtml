@@ -1,8 +1,217 @@
-﻿@{
+﻿@model HomeViewModel
+
+@{
     ViewData["Title"] = "Home Page";
     ViewData["BodyClass"] = "home-page";
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/global.css" />
+    <link rel="stylesheet" href="~/css/home.css" />
+}
+
+<main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
+    <section class="banner-destaque" aria-labelledby="musica-do-dia">
+        <div>
+            <p class="banner-etiqueta">Música do dia</p>
+            <h1 id="musica-do-dia">Beat It</h1>
+            <p class="banner-artista">Michael Jackson</p>
+            <ul class="banner-metadados lista-limpa" role="list">
+                <li>Thriller</li>
+                <li>1982</li>
+                <li>4:18</li>
+            </ul>
+            <a class="botao" href="https://open.spotify.com/track/1OOtq8tRnDM8kG2gqUPjAj" target="_blank"
+               rel="noopener noreferrer">
+                <img src="~/imgs/btn-OuvirAgoraTriangulo.svg" alt="" width="18" height="18">
+                Ouvir
+            </a>
+        </div>
+    </section>
+
+    <div class="home-catalogo">
+        <div class="pilha-secoes">
+            <section class="bloco" id="explorar">
+                <h2 class="secao-cabecalho">Navegue por categorias</h2>
+                <ul class="generos lista-limpa" role="list">
+                    <li class="genero">
+                        <img src="~/imgs/btn-RockGuitarra.svg" alt="" width="28" height="28"><span>Rock</span>
+                    </li>
+                    <li class="genero">
+                        <img src="~/imgs/btn-PopEstrela.svg" alt="" width="28" height="28"><span>Pop</span>
+                    </li>
+                    <li class="genero">
+                        <img src="~/imgs/btn-EletronicaRapDisco.svg" alt="" width="28"
+                             height="28"><span>Eletrônica</span>
+                    </li>
+                    <li class="genero">
+                        <img src="~/imgs/btn-EletronicaRapMic.svg" alt="" width="28" height="28"><span>Rap</span>
+                    </li>
+                    <li>
+                        <a class="genero genero--acervo" href="#acervo">
+                            <img src="~/imgs/btn-pastaComNota.svg" alt="" width="28" height="28"><span>Acervo</span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+            <section class="bloco" id="musicas-populares">
+                <h2 class="secao-cabecalho">Músicas populares</h2>
+
+                <div id="lista-musicas" class="grade-cartoes">
+                    @foreach (var musica in Model.Musicas)
+                    {
+                        <article class="cartao-midia">
+                            <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
+                                 decoding="async">
+                            <h3>@musica.NomeMusica</h3>
+                            <p>@musica.IdArtistaNavigation.Nome</p>
+
+                            @if (musica.DataLancamento is DateTime dataMusica)
+                            {
+                                <p>@dataMusica.Year</p>
+                            }
+                        </article>
+                    }
+                </div>
+
+                @if (Model.Musicas.Count > 4)
+                {
+                    <button type="button" class="botao botao--contorno" data-ver-mais aria-controls="lista-musicas" hidden>
+                        Ver mais músicas
+                    </button>
+                }
+            </section>
+        </div>
+        <div class="home-complemento">
+            <section class="bloco painel">
+                <h2 class="secao-cabecalho">Playlists em destaque</h2>
+                <ul class="lista-destaques lista-limpa" role="list">
+                    <li class="destaque-playlist">
+                        <a href="">
+                            <img src="~/imgs/playlist-ClassicosRock.svg" alt="" class="capa" width="48" height="48"
+                                 loading="lazy" decoding="async">
+                            <div>
+                                <h3>Clássicos do Rock</h3>
+                                <p class="texto-suave">42 músicas</p>
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+            <nav id="acervo" class="bloco painel" aria-labelledby="acervo-titulo">
+                <h2 id="acervo-titulo" class="secao-cabecalho">Explore o acervo</h2>
+                <ul class="menu-acervo lista-limpa" role="list">
+                    <li>
+                        <a href="#descobrir-albuns">
+                            <img src="~/imgs/explorarMenu-albuns.svg" alt="" width="22" height="22"><span>Álbuns</span><img
+                            src="~/imgs/explorarMenu-setaDireita.svg" alt="" width="8" height="14">
+                        </a>
+                    </li>
+                    <li>
+                        <a href="~/tela-artista/Artista.html">
+                            <img src="~/imgs/explorarMenu-artistas.svg" alt="" width="22"
+                                 height="22"><span>Artistas</span><img src="~/imgs/explorarMenu-setaDireita.svg" alt=""
+                                                                  width="8" height="14">
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#musicas-populares">
+                            <img src="~/imgs/explorarMenu-musicas.svg" alt="" width="22"
+                                 height="22"><span>Músicas</span><img src="~/imgs/explorarMenu-setaDireita.svg" alt=""
+                                                                 width="8" height="14">
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <section class="bloco" id="descobrir-albuns">
+        <div class="secao-cabecalho">
+            <h2>Descubra novos álbuns</h2>
+
+            @if (Model.Albuns.Count > 4)
+            {
+                <button type="button" class="botao botao--contorno" data-ver-mais aria-controls="lista-albuns" hidden>
+                    Ver mais álbuns
+                </button>
+            }
+        </div>
+
+        <div id="lista-albuns" class="grade-cartoes">
+
+            @foreach (var album in Model.Albuns)
+            {
+                <article class="cartao-midia">
+                    <a asp-controller="Album" asp-action="Detalhes" asp-route-id="@album.IdAlbum">
+                        <img src="@album.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
+                             decoding="async">
+                        <h3>@album.NomeAlbum</h3>
+                    </a>
+
+                    <p>@album.IdArtistaNavigation.Nome</p>
+
+                    @if (album.DataLancamento is DateTime data)
+                    {
+                        <p>@data.Year</p>
+                    }
+                </article>
+            }
+
+        </div>
+    </section>
+
+    <section class="bloco" id="descobrir-artistas">
+        <div class="secao-cabecalho">
+            <h2>Descubra artistas</h2>
+
+            @if (Model.Artistas.Count > 4)
+            {
+                <button type="button" class="botao botao--contorno" data-ver-mais aria-controls="lista-artistas" hidden>
+                    Ver mais artistas
+                </button>
+            }
+        </div>
+
+        <div id="lista-artistas" class="grade-cartoes">
+            @foreach (var artista in Model.Artistas)
+            {
+                <article class="cartao-midia">
+                    @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+                    {
+                        <img src="@artista.CaminhoFoto" alt="" class="avatar avatar-artista" width="240" height="240"
+                             loading="lazy" decoding="async">
+                    }
+                    else
+                    {
+                        var partes = artista.Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                        var iniciais = partes.Length switch
+                        {
+                            0 => "?",
+                            1 => partes[0][0].ToString(),
+                            _ => $"{partes[0][0]}{partes[^1][0]}"
+                        };
+
+                        <span class="avatar avatar-artista avatar-iniciais" aria-hidden="true">
+                            @iniciais.ToUpperInvariant()
+                        </span>
+                    }
+                    <h3>@artista.Nome</h3>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="banner-recomendacoes painel">
+        <div>
+            <h2>Nova semana, novas recomendações.</h2>
+            <p>Explore novas músicas, álbuns e playlists com MusicHub!</p>
+        </div>
+        <img src="~/imgs/bannerPic-discoVinil.svg" alt="" width="233" height="203" loading="lazy" decoding="async">
+    </section>
+</main>
+
+@section Scripts
+{
+    <script src="~/js/ver-mais.js"></script>
 }

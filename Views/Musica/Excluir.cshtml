@@ -1,0 +1,73 @@
+@model IEnumerable<music_hub.Models.Musica>
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Gerenciar músicas";
+}
+
+<h1>Gerenciar músicas</h1>
+<p>Visualize e exclua músicas cadastradas.</p>
+
+<a asp-action="Cadastrar" class="btn-gerenciar">Adicionar nova música</a>
+
+<div class="carrossel-vertical">
+<table class="tabela-musicas">
+    <thead>
+        <tr>
+            <th>Foto</th>
+            <th>Música</th>
+            <th>Artista</th>
+            <th>Categoria</th>
+            <th>Álbum</th>
+            <th>Lançamento</th>
+            <th>Spotify</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var musica in Model)
+        {
+            <tr>
+                <td>
+                    <img src="@musica.CaminhoFoto" alt="Capa de @musica.NomeMusica" class="foto-musica" />
+                </td>
+
+                <td>@musica.NomeMusica</td>
+
+                <td>@musica.IdArtistaNavigation?.Nome</td>
+
+                <td>@musica.IdCategoriaNavigation?.Nome</td>
+
+                <td>@(musica.Album?.NomeAlbum ?? "Sem álbum")</td>
+
+                <td>@(musica.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")</td>
+
+                <td>
+                    @if (!string.IsNullOrEmpty(musica.CaminhoAudio))
+                    {
+                        <a href="@musica.CaminhoAudio" target="_blank" rel="noopener noreferrer">
+                            Link
+                        </a>
+                    }
+                    else
+                    {
+                        <span>Indisponível</span>
+                    }
+                </td>
+
+                <td>
+                    <form asp-action="Excluir" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="id" value="@musica.IdMusica" />
+
+                        <button type="submit">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+    

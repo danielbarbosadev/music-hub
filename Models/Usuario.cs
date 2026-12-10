@@ -13,11 +13,17 @@ public partial class Usuario
 
     public string SenhaHash { get; set; } = null!;
 
+    public DateTime DataCadastro { get; set; }
+
     public string? CaminhoFoto { get; set; }
+
+    public bool Excluido { get; set; }
+
+    public short Idade { get; set; }
 
     public string Genero { get; set; } = null!;
 
-    public byte TipoPerfil { get; set; }
+    public string TipoUsuario { get; set; } = null!;
 
     public virtual ICollection<Admin> Admin { get; set; } = new List<Admin>();
 

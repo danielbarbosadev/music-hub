@@ -1,0 +1,83 @@
+@model IEnumerable<Album>
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Gerenciar Álbuns";
+}
+
+<main class="gerenciar-musica">
+
+    <h1>Gerenciar álbuns</h1>
+
+    <p>Visualize e exclua os álbuns cadastrados no MusicHub.</p>
+
+    @if (TempData["Mensagem"] != null)
+    {
+        <div class="mensagem-sucesso">
+            @TempData["Mensagem"]
+        </div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="mensagem-erro">
+            @TempData["Erro"]
+        </div>
+    }
+
+    <a asp-action="Cadastrar" class="btn-gerenciar">Adicionar novo álbum</a>
+
+    @if (!Model.Any())
+    {
+        <p>Nenhum álbum cadastrado.</p>
+    }
+    else
+    {
+        <table class="tabela-musicas">
+            <thead>
+                <tr>
+                    <th>Capa</th>
+                    <th>Álbum</th>
+                    <th>Artista</th>
+                    <th>Categoria</th>
+                    <th>Lançamento</th>
+                    <th>Músicas</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var album in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@album.CaminhoFoto" alt="Capa de @album.NomeAlbum" class="foto-musica" />
+                        </td>
+
+                        <td>@album.NomeAlbum</td>
+
+                        <td>@album.IdArtistaNavigation?.Nome</td>
+
+                        <td>@album.IdCategoriaNavigation?.Nome</td>
+
+                        <td>@(album.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")</td>
+
+                        <td>@album.Musica.Count</td>
+
+                        <td>
+                            <form asp-action="Excluir" method="post"
+                                  onsubmit="return confirm('Excluir este álbum? As músicas dele ficarão sem álbum.');">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="id" value="@album.IdAlbum" />
+
+                                <button type="submit">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+</main>

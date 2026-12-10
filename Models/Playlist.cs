@@ -9,11 +9,13 @@ public partial class Playlist
 
     public int IdOuvinte { get; set; }
 
-    public string NomePlaylist { get; set; } = null!;
+    public string Nome { get; set; } = null!;
 
     public string? Descricao { get; set; }
 
-    public bool Excluida { get; set; }
+    public bool ExcluirPlaylist { get; set; }
+
+    public DateTime DataCriacao { get; set; }
 
     public virtual Ouvinte IdOuvinteNavigation { get; set; } = null!;
 

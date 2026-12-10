@@ -1,0 +1,64 @@
+@model CadastrarAdminViewModel
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Cadastrar administrador";
+}
+
+<section class="gerenciar-musica" aria-labelledby="titulo-cadastro">
+    <h1 id="titulo-cadastro">Cadastrar administrador</h1>
+    @if (TempData["Sucesso"] is string mensagem)
+    {
+        <p role="status">@mensagem</p>
+    }
+
+    <form asp-controller="Admin" asp-action="CadastrarAdmin" method="post"
+          enctype="multipart/form-data" class="cadastrar">
+        <input type="hidden" name="TipoUsuario" value="Admin" />
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+        @await Html.PartialAsync("_CampoFotoCadastro", "~/imgs/user-perfil.svg")
+
+        <div class="campo-formulario">
+            <label asp-for="Nome">Nome completo</label>
+            <input asp-for="Nome" maxlength="100" required placeholder="Digite o nome do admistrador"/>
+            <span asp-validation-for="Nome"></span>
+        </div>
+        <div class="campo-formulario">
+            <label asp-for="Email">E-mail</label>
+            <input asp-for="Email" type="email" maxlength="150" required placeholder="example@musichub.com"/>
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="campo-formulario">
+            <label asp-for="Senha">Senha</label>
+            <input asp-for="Senha" type="password" autocomplete="new-password" minlength="6" required placeholder="*********"/>
+            <span asp-validation-for="Senha"></span>
+        </div>
+        <div class="campo-formulario">
+            <label asp-for="Nif">NIF</label>
+            <input asp-for="Nif" maxlength="20" required placeholder="Digite o NIF do administrador"/>
+            <span asp-validation-for="Nif"></span>
+        </div>
+        <div class="campo-formulario">
+            <label asp-for="Idade">Idade</label>
+            <input asp-for="Idade" type="number" min="13" max="120" required placeholder="Digite Idade do administrador"/>
+            <span asp-validation-for="Idade"></span>
+        </div>
+        <div class="campo-formulario">
+                    <label asp-for="Genero">Gênero</label>
+                    <select class="campo" asp-for="Genero" required>
+                        <option value=""disabled selected>Selecione uma opção</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="feminino">Feminino</option>
+                        <option value="outro">Outro</option>
+                    </select>
+                    <span class="mensagem-erro" asp-validation-for="Genero"></span>
+                </div>
+
+        <button type="submit">Cadastrar administrador</button>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/preview-foto.js" asp-append-version="true"></script>
+}

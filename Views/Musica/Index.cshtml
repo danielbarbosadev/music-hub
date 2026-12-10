@@ -1,0 +1,73 @@
+@model Musica
+
+@{
+    ViewData["Title"] = "Musica";
+    ViewData["BodyClass"] = "home-page";
+    bool favoritado = ViewBag.Favoritado is bool estado && estado;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/global.css" />
+    <link rel="stylesheet" href="~/css/acervo.css" />
+}
+
+@section Scripts {
+    <script src="~/js/botaoFavorito.js"></script>
+}
+
+<main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
+    <section class="ficha painel" aria-labelledby="titulo-acervo">
+
+        <img src="@Url.Content(Model.CaminhoFoto)" alt="Capa de @Model.NomeMusica" class="capa ficha-capa" width="208"
+             height="208">
+
+        <div class="ficha-info">
+            <p class="ficha-categoria">Música</p>
+
+            <h1 id="titulo-acervo">
+                <a href="@Model.CaminhoAudio" target="_blank" rel="noopener noreferrer">
+                    @Model.NomeMusica
+                </a>
+            </h1>
+
+            <p class="ficha-autor">
+                @Model.IdArtistaNavigation.Nome
+            </p>
+
+            <p class="texto-suave">
+                @Model.IdCategoriaNavigation?.Nome
+            </p>
+        </div>
+
+        <div class="ficha-acoes">
+
+            @if (User.IsInRole("Ouvinte") || User.IsInRole("Admin"))
+            {
+                @Html.AntiForgeryToken()
+                <button class="botao botao--contorno botao--icone @(favoritado ? "favoritado" : "")" type="button"
+                        data-favoritar-musica data-tipo-favorito="música"
+                        data-url="@Url.Action("Favoritar", "Musica", new { id = Model.IdMusica })"
+                        aria-pressed="@(favoritado ? "true" : "false")"
+                        aria-label="@(favoritado ? "Desfavoritar música" : "Favoritar música")">
+
+                    <img src="@(favoritado
+                         ? Url.Content("~/imgs/favorite-icon-filled.svg")
+                     : Url.Content("~/imgs/favorite-icon.svg"))" alt="" width="18" height="18">
+                </button>
+            }
+
+            <a class="botao botao--icone" href="@Model.CaminhoAudio" target="_blank" rel="noopener noreferrer"
+               aria-label="Abrir música no Spotify">
+
+                <img src="~/imgs/play-icon.svg" alt="" width="18" height="18">
+            </a>
+
+            <button class="botao botao--contorno botao--icone" type="button" aria-label="Adicionar música">
+
+                <img src="~/imgs/add-icon.svg" alt="" width="18" height="18">
+            </button>
+
+        </div>
+
+    </section>
+</main>

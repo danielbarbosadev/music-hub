@@ -1,0 +1,58 @@
+@model Album
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Cadastrar Álbum";
+}
+
+<main class="gerenciar-musica">
+
+    <h1>Cadastrar álbum</h1>
+
+    <p>Cadastre um novo álbum no MusicHub.</p>
+
+    <form asp-action="Cadastrar" method="post" class="cadastrar" enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"></div>
+        
+        @await Html.PartialAsync("_CampoFotoCadastro", "~/imgs/cd-icon.svg")
+
+        <div class="campo-formulario">
+            <label asp-for="NomeAlbum">Nome do álbum</label>
+            <input asp-for="NomeAlbum" />
+            <span asp-validation-for="NomeAlbum"></span>
+        </div>
+
+        <div class="campo-formulario">
+            <label asp-for="IdArtista">Artista</label>
+            <select asp-for="IdArtista" asp-items="ViewBag.Artistas">
+                <option value="">Selecione um artista</option>
+            </select>
+            <span asp-validation-for="IdArtista"></span>
+        </div>
+
+        <div class="campo-formulario">
+            <label asp-for="IdCategoria">Categoria</label>
+            <select asp-for="IdCategoria" asp-items="ViewBag.Categorias">
+                <option value="">Selecione uma categoria</option>
+            </select>
+            <span asp-validation-for="IdCategoria"></span>
+        </div>
+
+        <div class="campo-formulario">
+            <label asp-for="DataLancamento">Data de lançamento</label>
+            <input asp-for="DataLancamento" type="date" />
+            <span asp-validation-for="DataLancamento"></span>
+        </div>
+
+        <button type="submit">Adicionar álbum</button>
+
+    </form>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/preview-foto.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,63 @@
+
+@{
+    var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var actionAtual = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<aside class="menu-lateral">
+
+<img class="logo" src="~/imgs/logo-musichub-branca-horizontal.svg" alt="Logo MusicHub">
+
+    <nav class="menu-navegacao">
+
+        <a asp-controller="Perfil" asp-action="Admin"
+           class="item-menu @(controllerAtual == "Perfil" && actionAtual == "Admin" ? "ativo" : "")">
+            <span>Perfil</span>
+        </a>
+
+        <a asp-controller="Admin" asp-action="CadastrarAdmin"
+           class="item-menu @(controllerAtual == "Admin" && actionAtual == "CadastrarAdmin" ? "ativo" : "")">
+            <span>Cadastrar Administrador</span>
+        </a>
+
+        <a asp-controller="Artista" asp-action="Cadastrar"
+           class="item-menu @(controllerAtual == "Artista" && actionAtual == "Cadastrar" ? "ativo" : "")">
+            <span>Cadastrar Artista</span>
+        </a>
+
+        <a asp-controller="Artista" asp-action="Excluir"
+           class="item-menu @(controllerAtual == "Artista" && actionAtual == "Excluir" ? "ativo" : "")">
+            <span>Gerenciar Artista</span>
+        </a>
+
+        <a asp-controller="Musica" asp-action="Cadastrar"
+           class="item-menu @(controllerAtual == "Musica" && actionAtual == "Cadastrar" ? "ativo" : "")">
+            <span>Cadastrar Música</span>
+        </a>
+
+        <a asp-controller="Musica" asp-action="Excluir"
+           class="item-menu @(controllerAtual == "Musica" && actionAtual == "Excluir" ? "ativo" : "")">
+            <span>Gerenciar Músicas</span>
+        </a>
+
+        <a asp-controller="Album" asp-action="Cadastrar"
+           class="item-menu @(controllerAtual == "Album" && actionAtual == "Cadastrar" ? "ativo" : "")">
+            <span>Cadastrar Álbum</span>
+        </a>
+
+        <a asp-controller="Album" asp-action="Excluir"
+           class="item-menu @(controllerAtual == "Album" && actionAtual == "Excluir" ? "ativo" : "")">
+            <span>Gerenciar Álbum</span>
+        </a>
+
+
+    </nav>
+
+    <form class="form-botao-sair" asp-controller="Login" asp-action="Logout" method="post">
+        <button type="submit" class="botao-sair">
+            <img src="~/imgs/logout-icon.svg" alt="" srcset="" width="30px">
+            <span>Sair</span>
+        </button>
+    </form>
+
+</aside>
