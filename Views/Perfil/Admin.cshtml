@@ -5,7 +5,11 @@
     ViewData["Title"] = "Editar Perfil";
 }
 
-<main id="conteudo" class="pagina container pilha-secoes pagina-editar-perfil" tabindex="-1">
+@section Styles {
+    <link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+}
+
+<section id="conteudo" class="pagina container pilha-secoes pagina-editar-perfil" tabindex="-1">
 
     <header class="cabecalho-editar">
         <h1>Editar perfil</h1>
@@ -109,7 +113,7 @@
 
     </form>
 
-</main>
+</section>
 
 @section Scripts {
     <script>
