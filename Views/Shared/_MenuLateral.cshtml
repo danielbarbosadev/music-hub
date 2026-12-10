@@ -15,6 +15,11 @@
             <span>Perfil</span>
         </a>
 
+        <a asp-controller="Admin" asp-action="CadastrarAdmin"
+           class="item-menu @(controllerAtual == "Admin" && actionAtual == "CadastrarAdmin" ? "ativo" : "")">
+            <span>Cadastrar Administrador</span>
+        </a>
+
         <a asp-controller="Artista" asp-action="Cadastrar"
            class="item-menu @(controllerAtual == "Artista" && actionAtual == "Cadastrar" ? "ativo" : "")">
             <span>Cadastrar Artista</span>
@@ -50,7 +55,7 @@
 
     <form class="form-botao-sair" asp-controller="Login" asp-action="Logout" method="post">
         <button type="submit" class="botao-sair">
-            <i class="fa-solid fa-right-from-bracket"></i>
+            <img src="~/imgs/logout-icon.svg" alt="" srcset="" width="30px">
             <span>Sair</span>
         </button>
     </form>
