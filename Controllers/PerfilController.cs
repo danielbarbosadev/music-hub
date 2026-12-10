@@ -51,11 +51,11 @@ namespace music_hub.Controllers
                 Usuario = usuario
             };
 
-            // Se for ouvinte, carrega as playlists disponíveis
+            // Se for ouvinte, carrega as playlists criadas por ele
             if (usuario.TipoUsuario == "Ouvinte")
             {
                 perfil.Playlists = await _context.Playlist
-                    .Where(p => !p.ExcluirPlaylist)
+                    .Where(p => p.IdOuvinte == id && !p.ExcluirPlaylist)
                     .OrderBy(p => p.Nome)
                     .ToListAsync();
             }
@@ -93,7 +93,7 @@ namespace music_hub.Controllers
             }
 
             var playlists = await _context.Playlist
-                .Where(p => !p.ExcluirPlaylist)
+                .Where(p => p.IdOuvinte == id && !p.ExcluirPlaylist)
                 .OrderBy(p => p.Nome)
                 .ToListAsync();
 

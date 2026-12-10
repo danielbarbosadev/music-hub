@@ -45,6 +45,14 @@
         </div>
 
         <div class="campo-formulario">
+            <label asp-for="IdCategoria">Categoria</label>
+            <select asp-for="IdCategoria" asp-items="ViewBag.Categorias">
+                <option value="">Selecione uma categoria</option>
+            </select>
+            <span asp-validation-for="IdCategoria"></span>
+        </div>
+
+        <div class="campo-formulario">
             <label asp-for="DataLancamento">Data de lançamento</label>
             <input asp-for="DataLancamento" type="date" />
             <span asp-validation-for="DataLancamento"></span>
