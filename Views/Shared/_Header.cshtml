@@ -1,21 +1,23 @@
+@{
+    var caminhoFoto = User.FindFirst("CaminhoFoto")?.Value;
+
+    var fotoPerfil = string.IsNullOrWhiteSpace(caminhoFoto)
+        ? Url.Content("~/imgs/user-perfil.svg")
+        : Url.Content(caminhoFoto);
+}
+
 <header class="cabecalho container">
     <a class="cabecalho-marca" asp-controller="Home" asp-action="Index">
-        <img src="~/imgs/logo-musichub-preta-horizontal.svg"
-             alt="MusicHub — início" width="203" height="57">
+        <img src="~/imgs/logo-musichub-preta-horizontal.svg" alt="MusicHub — início" width="203" height="57">
     </a>
 
     <nav class="cabecalho-navegacao" aria-label="Principal">
-        <a class="botao botao--discreto"
-           asp-controller="Home" asp-action="Index" asp-fragment="explorar">
-            <img src="~/imgs/btn-ExplorarBussola.svg" alt="" width="18" height="18">
-            Explorar
-        </a>
-    </nav>
+        <a class="botao botao--discreto" asp-controller="Home" asp-action="Index" asp-fragment="explorar">
+            <img src="~/imgs/btn-ExplorarBussola.svg" alt="" width="18" height="18">Explorar</a>
+        </nav>
 
-    <div class="cabecalho-acoes">
-        <a class="cabecalho-perfil" asp-controller="Perfil" asp-action="Index">
-            <img src="~/imgs/perfil-tom-holland.svg"
-                 alt="Meu perfil" class="avatar" width="44" height="44">
-        </a>
-    </div>
-</header>
+        <div class="cabecalho-acoes">
+            <a class="cabecalho-perfil" asp-controller="Perfil" asp-action="Index">
+                <img src="@fotoPerfil" alt="Meu perfil" class="avatar" width="44" height="44"></a>
+            </div>
+        </header>
