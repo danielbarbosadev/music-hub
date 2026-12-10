@@ -36,13 +36,13 @@ builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 var app = builder.Build();
 
-var hasher = new PasswordHasher<Usuario>();
+// var hasher = new PasswordHasher<Usuario>();
 
-var usuario = new Usuario();
+// var usuario = new Usuario();
 
-string hash = hasher.HashPassword(usuario, "admin123");
+// string hash = hasher.HashPassword(usuario, "admin123");
 
-Console.WriteLine("HASH GERADO: " + hash);
+// Console.WriteLine("HASH GERADO: " + hash);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -64,6 +64,4 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Login}/{action=Index}/{id?}")
     .WithStaticAssets();
-
-
 app.Run();

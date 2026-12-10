@@ -8,7 +8,6 @@
 .menu-lateral {
     width: 260px;
     min-width: 260px;
-    height: 100vh;
     background-color: #050404;
     display: flex;
     flex-direction: column;
@@ -208,4 +207,65 @@ button:hover {
     padding-left: 15px;
     margin-left: 10px;
     outline: none;
+}
+
+.area-foto
+{
+    grid-column: 1 / 3;
+
+    display: flex;
+    justify-content: center;
+}
+
+.area-foto input
+{
+    display: none;
+}
+
+.campo-foto
+{
+    width: 270px;
+    height: 270px;
+
+    border: 2px solid var(--cor-texto-suave);
+    border-radius: 50%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 15px;
+
+    cursor: pointer;
+    
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+    overflow: hidden;
+}
+
+.campo-foto i {
+    color: var(--cor-destaque);
+
+    font-size: 55px;
+
+    margin-bottom: 10px;
+}
+
+
+.campo-foto p {
+    font-size: 1.1em;
+    font-weight: 700;
+}
+
+
+.campo-foto span {
+    font-size: 0.9em;
+
+    width: 70%;
+    text-align: center;
+    color: var(--cor-texto-suave);
 }

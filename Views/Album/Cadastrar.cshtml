@@ -16,6 +16,16 @@
         @Html.AntiForgeryToken()
 
         <div asp-validation-summary="All"></div>
+        
+        <div class="area-foto">
+            <label for="foto" class="campo-foto" id="campo-foto">
+                <img src="~/imgs/cd-icon.svg" alt="" srcset="" width="90px">
+                <p>Adicionar foto</p>
+                <span>Clique para selecionar uma imagem</span>
+            </label>
+
+            <input asp-for="CaminhoFoto" type="file" id="foto" accept=".jpg,.jpeg,.webp">
+        </div>
 
         <div class="campo-formulario">
             <label asp-for="NomeAlbum">Nome do álbum</label>
@@ -35,12 +45,6 @@
             <label asp-for="DataLancamento">Data de lançamento</label>
             <input asp-for="DataLancamento" type="date" />
             <span asp-validation-for="DataLancamento"></span>
-        </div>
-
-        <div class="campo-formulario">
-            <label asp-for="CaminhoFoto">Caminho da foto</label>
-            <input asp-for="CaminhoFoto" placeholder="/imgs/nome-da-imagem.jpg" />
-            <span asp-validation-for="CaminhoFoto"></span>
         </div>
 
         <button type="submit">Adicionar álbum</button>
