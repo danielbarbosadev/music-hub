@@ -38,6 +38,7 @@ namespace music_hub.Controllers
                 orderby mp.Posicao
                 select new FaixaViewModel
                 {
+                    IdMusica = musica.IdMusica,
                     Posicao = mp.Posicao,
                     NomeMusica = musica.NomeMusica,
                     LinkSpotify = musica.CaminhoAudio
