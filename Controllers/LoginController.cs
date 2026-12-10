@@ -70,7 +70,7 @@ namespace music_hub.Controllers
 
             bool ouvinte = await _contextDB.Ouvinte.AnyAsync(o => o.IdOuvinte == usuario.IdUsuario);
 
-            string? tipoUsuario = administrador? "Admin" : ouvinte ? "Ouvinte" : null;
+            string? tipoUsuario = administrador ? "Admin" : ouvinte ? "Ouvinte" : null;
 
             if (tipoUsuario == null)
             {
@@ -80,10 +80,16 @@ namespace music_hub.Controllers
 
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-                new Claim(ClaimTypes.Name, usuario.Nome),
-                new Claim(ClaimTypes.Role, tipoUsuario!)
+            new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
+            new Claim(ClaimTypes.Name, usuario.Nome),
+            new Claim(ClaimTypes.Role, tipoUsuario!)
             };
+
+            // Adiciona o caminho da foto ao cookie, caso exista.
+            if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
+            {
+                claims.Add(new Claim("CaminhoFoto", usuario.CaminhoFoto));
+            }
 
             var esquema = CookieAuthenticationDefaults.AuthenticationScheme;
             var identidade = new ClaimsIdentity(claims, esquema);
@@ -98,7 +104,7 @@ namespace music_hub.Controllers
             
             return RedirectToAction("Index", "Home");
         }
-        
+
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
@@ -109,6 +115,6 @@ namespace music_hub.Controllers
 
             // redireciona o usuário para a tela de login.
             return RedirectToAction("Index", "Login");
-        } 
+        }
     }
 }
