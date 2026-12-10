@@ -14,7 +14,7 @@
 
     <div class="cabecalho-acoes">
         <a class="cabecalho-perfil" asp-controller="Perfil" asp-action="Index">
-            <img src="~/imgs/perfil-tom-holland.svg"
+            <img src="@(string.IsNullOrEmpty(Model.Usuario.CaminhoFoto) ? "/imgs/perfil-padrao.svg" : Model.Usuario.CaminhoFoto)"
                  alt="Meu perfil" class="avatar" width="44" height="44">
         </a>
     </div>
