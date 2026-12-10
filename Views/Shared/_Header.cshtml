@@ -2,7 +2,7 @@
     var caminhoFoto = User.FindFirst("CaminhoFoto")?.Value;
 
     var fotoPerfil = string.IsNullOrWhiteSpace(caminhoFoto)
-        ? Url.Content("~/imgs/user-perfil.svg")
+        ? Url.Content("~/imgs/user.png")
         : Url.Content(caminhoFoto);
 }
 
