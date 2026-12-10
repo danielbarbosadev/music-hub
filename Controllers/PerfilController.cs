@@ -200,6 +200,8 @@ namespace music_hub.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            string? fotoAntiga = usuario.CaminhoFoto;
+
             // Atualiza a foto somente quando um novo arquivo for enviado.
             if (model.Foto != null && model.Foto.Length > 0)
             {
@@ -284,12 +286,36 @@ namespace music_hub.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Atualiza o nome armazenado no cookie.
+            if (model.Foto != null && model.Foto.Length > 0 && !string.IsNullOrEmpty(fotoAntiga) && fotoAntiga.StartsWith("/imgs/Usuarios/", StringComparison.OrdinalIgnoreCase))
+            {
+                string caminhoAntigo = Path.Combine(
+                    _environment.WebRootPath,
+                    fotoAntiga.TrimStart('/')
+                        .Replace('/', Path.DirectorySeparatorChar)
+                );
+
+                if (System.IO.File.Exists(caminhoAntigo))
+                {
+                    System.IO.File.Delete(caminhoAntigo);
+                }
+            }
+
+            // Atualiza o nome e a foto armazenados no cookie.
             var claims = User.Claims
-                .Where(c => c.Type != ClaimTypes.Name)
+                .Where(c =>
+                    c.Type != ClaimTypes.Name &&
+                    c.Type != "CaminhoFoto"
+                )
                 .ToList();
 
+            // Atualiza o nome.
             claims.Add(new Claim(ClaimTypes.Name, usuario.Nome));
+
+            // Atualiza a foto, caso exista.
+            if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
+            {
+                claims.Add(new Claim("CaminhoFoto", usuario.CaminhoFoto));
+            }
 
             var identidade = new ClaimsIdentity(
                 claims,
@@ -307,7 +333,8 @@ namespace music_hub.Controllers
         }
 
         [HttpGet]
-         public async Task<IActionResult> Admin()
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Admin()
         {
             var idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -337,9 +364,11 @@ namespace music_hub.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Admin(EditarUsuarioViewModel model)
         {
-                        var idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(idUsuario, out int id))
                 return Unauthorized();
@@ -399,6 +428,8 @@ namespace music_hub.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            string? fotoAntiga = usuario.CaminhoFoto;
+
             // Atualiza a foto somente quando um novo arquivo for enviado.
             if (model.Foto != null && model.Foto.Length > 0)
             {
@@ -483,6 +514,20 @@ namespace music_hub.Controllers
 
             await _context.SaveChangesAsync();
 
+            if (model.Foto != null && model.Foto.Length > 0 && !string.IsNullOrEmpty(fotoAntiga) && fotoAntiga.StartsWith("/imgs/Usuarios/", StringComparison.OrdinalIgnoreCase))
+            {
+                string caminhoAntigo = Path.Combine(
+                    _environment.WebRootPath,
+                    fotoAntiga.TrimStart('/')
+                        .Replace('/', Path.DirectorySeparatorChar)
+                );
+
+                if (System.IO.File.Exists(caminhoAntigo))
+                {
+                    System.IO.File.Delete(caminhoAntigo);
+                }
+            }
+
             // Atualiza o nome armazenado no cookie.
             var claims = User.Claims
                 .Where(c => c.Type != ClaimTypes.Name)
@@ -502,7 +547,7 @@ namespace music_hub.Controllers
 
             TempData["Mensagem"] = "Perfil atualizado com sucesso!";
 
-            return View();
+            return RedirectToAction(nameof(Admin));
         }
 
     }
