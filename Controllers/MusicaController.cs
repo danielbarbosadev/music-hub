@@ -11,10 +11,12 @@ namespace music_hub.Controllers
     public class MusicaController : Controller
     {
         private readonly MusicHubContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-        public MusicaController(MusicHubContext context)
+        public MusicaController(MusicHubContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
         // EXIBIR PÁGINA INICIAL
@@ -24,6 +26,7 @@ namespace music_hub.Controllers
         {
             var musica = await _context.Musica
                 .Include(m => m.IdArtistaNavigation)
+                .Include(m => m.IdCategoriaNavigation)
                 .Include(m => m.Album)
                 .FirstOrDefaultAsync(m => m.IdMusica == id);
 
@@ -57,10 +60,11 @@ namespace music_hub.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cadastrar(Musica musica)
+        public async Task<IActionResult> Cadastrar([Bind("NomeMusica,IdArtista,IdAlbum,IdCategoria,DataLancamento,CaminhoAudio")] Musica musica, IFormFile? foto)
         {
 
             ModelState.Remove(nameof(musica.IdArtistaNavigation));
+            ModelState.Remove(nameof(musica.IdCategoriaNavigation));
 
             // Validar nome da música
 
@@ -71,13 +75,11 @@ namespace music_hub.Controllers
                     "Informe o nome da música.");
             }
 
-            // Validar caminho da foto
-
-            if (string.IsNullOrWhiteSpace(musica.CaminhoFoto))
+            // A foto é opcional: sem upload, a música herda a capa do álbum ou a foto do artista
+            var erroFoto = FotoUpload.Validar(foto);
+            if (erroFoto != null)
             {
-                ModelState.AddModelError(
-                    nameof(musica.CaminhoFoto),
-                    "Informe o caminho da foto.");
+                ModelState.AddModelError(nameof(foto), erroFoto);
             }
 
             // Validar data de lançamento
@@ -121,6 +123,18 @@ namespace music_hub.Controllers
                     "Selecione um artista válido.");
             }
 
+            // Verificar se a categoria existe
+
+            bool categoriaExiste = await _context.Categoria
+                .AnyAsync(c => c.IdCategoria == musica.IdCategoria);
+
+            if (!categoriaExiste)
+            {
+                ModelState.AddModelError(
+                    nameof(musica.IdCategoria),
+                    "Selecione uma categoria válida.");
+            }
+
             // Verificar se o álbum pertence ao artista
 
             if (musica.IdAlbum.HasValue)
@@ -143,16 +157,37 @@ namespace music_hub.Controllers
             {
                 await CarregarListasAsync(
                     musica.IdArtista,
-                    musica.IdAlbum);
+                    musica.IdAlbum,
+                    musica.IdCategoria);
 
                 return View(musica);
             }
 
-            // Salvar música no banco
+            // Definir foto padrão: capa do álbum ou, se não houver, foto do artista
+
+            string? fotoPadrao = null;
+
+            if (musica.IdAlbum.HasValue)
+            {
+                fotoPadrao = await _context.Album
+                    .Where(a => a.IdAlbum == musica.IdAlbum)
+                    .Select(a => a.CaminhoFoto)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (string.IsNullOrWhiteSpace(fotoPadrao))
+            {
+                fotoPadrao = await _context.Artista
+                    .Where(a => a.IdArtista == musica.IdArtista)
+                    .Select(a => a.CaminhoFoto)
+                    .FirstOrDefaultAsync();
+            }
+
+            // Salvar música no banco (a foto enviada tem prioridade sobre a padrão)
 
             _context.Musica.Add(musica);
-
-            await _context.SaveChangesAsync();
+            await FotoUpload.SalvarCadastroAsync(
+                _context, foto, _environment, "Musicas", caminho => musica.CaminhoFoto = caminho ?? fotoPadrao);
 
             TempData["Mensagem"] =
                 "Música cadastrada com sucesso!";
@@ -169,6 +204,7 @@ namespace music_hub.Controllers
         {
             List<Musica> musicas = await _context.Musica
                 .Include(m => m.IdArtistaNavigation)
+                .Include(m => m.IdCategoriaNavigation)
                 .Include(m => m.Album)
                 .OrderBy(m => m.NomeMusica)
                 .ToListAsync();
@@ -214,11 +250,12 @@ namespace music_hub.Controllers
         }
 
 
-        // CARREGAR ARTISTAS E ÁLBUNS NOS SELECTS
+        // CARREGAR ARTISTAS, ÁLBUNS E CATEGORIAS NOS SELECTS
 
         private async Task CarregarListasAsync(
             int? artistaSelecionado = null,
-            int? albumSelecionado = null)
+            int? albumSelecionado = null,
+            int? categoriaSelecionada = null)
         {
             var artistas = await _context.Artista
                 .OrderBy(a => a.Nome)
@@ -239,6 +276,27 @@ namespace music_hub.Controllers
                 "IdAlbum",
                 "NomeAlbum",
                 albumSelecionado);
+
+            var categorias = await _context.Categoria
+                .OrderBy(c => c.Nome)
+                .ToListAsync();
+
+            ViewBag.Categorias = new SelectList(
+                categorias,
+                "IdCategoria",
+                "Nome",
+                categoriaSelecionada);
+
+            // Dados por id, usados pelo JavaScript da página de cadastro:
+            // foto do artista para a prévia; foto, artista e data do álbum
+            // para a prévia, o filtro de álbuns e o preenchimento da data
+            ViewBag.FotosArtistas = artistas.ToDictionary(a => a.IdArtista, a => a.CaminhoFoto);
+            ViewBag.DadosAlbuns = albuns.ToDictionary(a => a.IdAlbum, a => new
+            {
+                foto = a.CaminhoFoto,
+                artista = a.IdArtista,
+                data = a.DataLancamento?.ToString("yyyy-MM-dd")
+            });
         }
 
         [Authorize(Roles = "Ouvinte, Admin")]

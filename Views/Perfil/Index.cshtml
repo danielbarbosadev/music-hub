@@ -30,7 +30,7 @@
             <ul class="ficha-estatisticas lista-limpa" role="list">
 
                 <li>
-                    @Model.Playlists.Count playlists disponíveis
+                    @Model.Playlists.Count playlists
                 </li>
 
             </ul>
@@ -51,7 +51,7 @@
         <section class="bloco" id="minhas-playlists">
 
             <h2 class="secao-cabecalho">
-                Playlists disponíveis
+                Minhas playlists
             </h2>
 
             @if (Model.Playlists.Any())
@@ -66,7 +66,7 @@
 
                             <p>@playlist.Descricao</p>
 
-                            <a href="/Playlist/Detalhes/@playlist.IdPlaylist">Ver playlist</a>
+                            <a asp-controller="Playlists" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">Ver playlist</a>
 
                         </article>
                     }
@@ -75,7 +75,7 @@
             }
             else
             {
-                <p>Não existem playlists disponíveis.</p>
+                <p>Você ainda não criou nenhuma playlist.</p>
             }
 
         </section>

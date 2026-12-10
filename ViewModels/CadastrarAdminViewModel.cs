@@ -34,7 +34,7 @@ public class CadastrarAdminViewModel
     [StringLength(20)]
     public string? Nif { get; set; }
 
-    public IFormFile? CaminhoFoto { get; set;}
+    public IFormFile? Foto { get; set; }
 
     
 }
