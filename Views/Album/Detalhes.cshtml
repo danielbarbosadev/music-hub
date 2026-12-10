@@ -1,4 +1,4 @@
-@model AlbumDetalhesViewModel
+@model AlbumDetalhesViewModel;
 
 @{
     ViewData["Title"] = "Album";
@@ -63,7 +63,7 @@
             {
                 <li class="faixa">
                     <span class="faixa-numero" aria-hidden="true">@(faixa.Posicao).</span>
-                    <a href="@faixa.LinkSpotify" target="_blank" rel="noopener noreferrer">
+                    <a asp-action="Index" asp-controller="Musica" asp-route-id="@faixa.IdMusica">
                         @faixa.NomeMusica
                     </a>
                     <button class=" botao-adicionar-musica botao botao--contorno botao--icone" type="button" aria-label="Adicionar música">

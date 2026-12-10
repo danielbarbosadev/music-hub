@@ -56,6 +56,7 @@ namespace music_hub.Controllers
 
             var faixas = musicas.Select((musica, indice) => new FaixaViewModel
             {
+                IdMusica = musica.IdMusica,
                 Posicao = indice + 1,
                 NomeMusica = musica.NomeMusica,
                 LinkSpotify = musica.CaminhoAudio
