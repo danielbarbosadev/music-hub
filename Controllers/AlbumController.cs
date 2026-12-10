@@ -66,6 +66,17 @@ namespace music_hub.Controllers
             var favoritado = idOuvinte is not null && await _context.Ouvinte
                 .AnyAsync(o => o.IdOuvinte == idOuvinte && o.IdAlbum.Any(a => a.IdAlbum == id));
 
+            // Playlists do usuário para o popup de "adicionar música à playlist"
+            var playlists = await _context.Playlist
+                .Where(p => p.IdOuvinte == idOuvinte && !p.ExcluirPlaylist)
+                .OrderBy(p => p.Nome)
+                .Select(p => new PlaylistOpcaoViewModel
+                {
+                    IdPlaylist = p.IdPlaylist,
+                    Nome = p.Nome
+                })
+                .ToListAsync();
+
             return View(new AlbumDetalhesViewModel
             {
                 IdAlbum = id,
@@ -74,7 +85,8 @@ namespace music_hub.Controllers
                 NomeCategoria = album.NomeCategoria,
                 CaminhoFoto = album.CaminhoFoto ?? string.Empty,
                 Favoritado = favoritado,
-                Faixas = faixas
+                Faixas = faixas,
+                Playlists = playlists
             });
         }
 

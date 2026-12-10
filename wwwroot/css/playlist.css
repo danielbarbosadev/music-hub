@@ -20,6 +20,12 @@
   cursor: pointer;
 }
 
+.botao-adicionar-musica {
+    border: none;
+    background-color: transparent;
+    margin-bottom: 4px;
+}
+
 
 @supports (position-area: block-end span-inline-start) {
     @media (min-width: 48rem) and (min-height: 38rem) {
