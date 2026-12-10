@@ -15,17 +15,9 @@
     <form asp-controller="Admin" asp-action="CadastrarAdmin" method="post"
           enctype="multipart/form-data" class="cadastrar">
         <input type="hidden" name="TipoUsuario" value="Admin" />
-        <div asp-validation-summary="All" role="alert"></div>
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
 
-        <div class="area-foto">
-            <label for="foto" class="campo-foto" id="campo-foto">
-                <img src="~/imgs/explorarMenu-artistas.svg" alt="" srcset="" width="30px">
-                <p>Adicionar foto</p>
-                <span>Clique para selecionar uma imagem</span>
-            </label>
-
-            <input asp-for="CaminhoFoto" type="file" id="foto" accept=".jpg,.jpeg,.webp">
-        </div>
+        @await Html.PartialAsync("_CampoFotoCadastro", "~/imgs/user-perfil.svg")
 
         <div class="campo-formulario">
             <label asp-for="Nome">Nome completo</label>
@@ -66,3 +58,7 @@
         <button type="submit">Cadastrar administrador</button>
     </form>
 </section>
+
+@section Scripts {
+    <script src="~/js/preview-foto.js" asp-append-version="true"></script>
+}

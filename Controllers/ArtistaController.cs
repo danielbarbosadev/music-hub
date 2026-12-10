@@ -9,10 +9,12 @@ namespace music_hub.Controllers
     public class ArtistaController : Controller
     {
         private readonly MusicHubContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-        public ArtistaController(MusicHubContext context)
+        public ArtistaController(MusicHubContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
         // EXIBIR PÁGINA INICIAL
@@ -46,7 +48,7 @@ namespace music_hub.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cadastrar(Artista artista)
+        public async Task<IActionResult> Cadastrar([Bind("Nome")] Artista artista, IFormFile? foto)
         {
             // Remover validação das propriedades de navegação
             ModelState.Remove(nameof(Artista.Album));
@@ -72,21 +74,10 @@ namespace music_hub.Controllers
                 }
             }
 
-            // Validar caminho da foto
-            if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+            var erroFoto = FotoUpload.Validar(foto);
+            if (erroFoto != null)
             {
-                artista.CaminhoFoto = artista.CaminhoFoto.Trim();
-
-                if (artista.CaminhoFoto.Length > 255)
-                {
-                    ModelState.AddModelError(
-                        nameof(artista.CaminhoFoto),
-                        "O caminho da foto deve ter no máximo 255 caracteres.");
-                }
-            }
-            else
-            {
-                artista.CaminhoFoto = null;
+                ModelState.AddModelError(nameof(foto), erroFoto);
             }
 
             // Verificar nome duplicado
@@ -109,7 +100,8 @@ namespace music_hub.Controllers
             }
 
             _context.Artista.Add(artista);
-            await _context.SaveChangesAsync();
+            await FotoUpload.SalvarCadastroAsync(
+                _context, foto, _environment, "Artistas", caminho => artista.CaminhoFoto = caminho);
 
             TempData["Mensagem"] = "Artista cadastrado com sucesso!";
 

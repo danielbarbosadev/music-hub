@@ -11,21 +11,13 @@
 
     <p>Cadastre um novo álbum no MusicHub.</p>
 
-    <form asp-action="Cadastrar" method="post" class="cadastrar">
+    <form asp-action="Cadastrar" method="post" class="cadastrar" enctype="multipart/form-data">
 
         @Html.AntiForgeryToken()
 
-        <div asp-validation-summary="All"></div>
+        <div asp-validation-summary="ModelOnly"></div>
         
-        <div class="area-foto">
-            <label for="foto" class="campo-foto" id="campo-foto">
-                <img src="~/imgs/cd-icon.svg" alt="" srcset="" width="65px">
-                <p>Adicionar foto</p>
-                <span>Clique para selecionar uma imagem</span>
-            </label>
-
-            <input asp-for="CaminhoFoto" type="file" id="foto" accept=".jpg,.jpeg,.webp">
-        </div>
+        @await Html.PartialAsync("_CampoFotoCadastro", "~/imgs/cd-icon.svg")
 
         <div class="campo-formulario">
             <label asp-for="NomeAlbum">Nome do álbum</label>
@@ -52,3 +44,7 @@
     </form>
 
 </main>
+
+@section Scripts {
+    <script src="~/js/preview-foto.js" asp-append-version="true"></script>
+}

@@ -91,9 +91,9 @@
     min-width: 0;
 }
 
-.campo-formulario label, .campo-foto p 
+.campo-formulario label
 { 
-    font-weight: 700; 
+    font-weight: 700;
 }
 
 .cadastrar .campo-formulario :is(input, select, textarea) {
@@ -112,43 +112,6 @@
 .cadastrar .campo-formulario :is(input, select) { height: 3rem; }
 .campo-formulario select { cursor: pointer; }
 .campo-formulario input::placeholder { color: var(--cor-texto-suave); }
-
-.area-foto {
-    position: relative;
-    justify-self: center;
-    width: min(100%, 11rem);
-}
-
-.campo-foto {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: var(--espaco-2);
-    width: 100%;
-    aspect-ratio: 1;
-    padding: var(--espaco-4);
-    border: 1px dashed var(--cor-borda-campo);
-    border-radius: var(--raio-painel);
-    background: var(--cor-superficie-suave) center / cover no-repeat;
-    text-align: center;
-    cursor: pointer;
-}
-
-.campo-foto span { font-size: .875rem; color: var(--cor-texto-suave); }
-
-.area-foto input[type="file"] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.area-foto:focus-within .campo-foto {
-    outline: 2px solid var(--cor-primaria);
-    outline-offset: 3px;
-}
 
 .conteudo-principal button{
     display: inline-flex;

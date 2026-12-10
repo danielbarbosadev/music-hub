@@ -205,70 +205,14 @@ namespace music_hub.Controllers
             // Atualiza a foto somente quando um novo arquivo for enviado.
             if (model.Foto != null && model.Foto.Length > 0)
             {
-                // Limite de 2 MB.
-                if (model.Foto.Length > 2 * 1024 * 1024)
+                var erroFoto = FotoUpload.Validar(model.Foto);
+                if (erroFoto != null)
                 {
-                    ModelState.AddModelError(
-                        nameof(model.Foto),
-                        "A imagem deve ter no máximo 2 MB."
-                    );
-
+                    ModelState.AddModelError(nameof(model.Foto), erroFoto);
                     return View(model);
                 }
 
-                // Extensões e tipos permitidos.
-                var tiposPermitidos = new Dictionary<string, string>
-        {
-            { ".jpg", "image/jpeg" },
-            { ".jpeg", "image/jpeg" },
-            { ".png", "image/png" },
-            { ".webp", "image/webp" }
-        };
-
-                string extensao = Path.GetExtension(model.Foto.FileName)
-                    .ToLowerInvariant();
-
-                if (!tiposPermitidos.TryGetValue(extensao, out string? tipoMime) ||
-                    !string.Equals(
-                        model.Foto.ContentType,
-                        tipoMime,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    ModelState.AddModelError(
-                        nameof(model.Foto),
-                        "Selecione uma imagem JPG, JPEG, PNG ou WEBP."
-                    );
-
-                    return View(model);
-                }
-
-                // Cria a pasta caso ela ainda não exista.
-                string pasta = Path.Combine(
-                    _environment.WebRootPath,
-                    "imgs",
-                    "Usuarios"
-                );
-
-                Directory.CreateDirectory(pasta);
-
-                // Gera um nome único para o arquivo.
-                string nomeArquivo = $"{Guid.NewGuid():N}{extensao}";
-
-                string caminhoCompleto = Path.Combine(
-                    pasta,
-                    nomeArquivo
-                );
-
-                // Salva a imagem no wwwroot.
-                await using (var stream = new FileStream(
-                    caminhoCompleto,
-                    FileMode.CreateNew))
-                {
-                    await model.Foto.CopyToAsync(stream);
-                }
-
-                // Salva o caminho relativo no banco.
-                usuario.CaminhoFoto = $"/imgs/Usuarios/{nomeArquivo}";
+                usuario.CaminhoFoto = await FotoUpload.SalvarAsync(model.Foto, _environment, "Usuarios");
             }
 
             // Atualiza os dados do usuário.
@@ -433,70 +377,14 @@ namespace music_hub.Controllers
             // Atualiza a foto somente quando um novo arquivo for enviado.
             if (model.Foto != null && model.Foto.Length > 0)
             {
-                // Limite de 2 MB.
-                if (model.Foto.Length > 2 * 1024 * 1024)
+                var erroFoto = FotoUpload.Validar(model.Foto);
+                if (erroFoto != null)
                 {
-                    ModelState.AddModelError(
-                        nameof(model.Foto),
-                        "A imagem deve ter no máximo 2 MB."
-                    );
-
+                    ModelState.AddModelError(nameof(model.Foto), erroFoto);
                     return View(model);
                 }
 
-                // Extensões e tipos permitidos.
-                var tiposPermitidos = new Dictionary<string, string>
-        {
-            { ".jpg", "image/jpeg" },
-            { ".jpeg", "image/jpeg" },
-            { ".png", "image/png" },
-            { ".webp", "image/webp" }
-        };
-
-                string extensao = Path.GetExtension(model.Foto.FileName)
-                    .ToLowerInvariant();
-
-                if (!tiposPermitidos.TryGetValue(extensao, out string? tipoMime) ||
-                    !string.Equals(
-                        model.Foto.ContentType,
-                        tipoMime,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    ModelState.AddModelError(
-                        nameof(model.Foto),
-                        "Selecione uma imagem JPG, JPEG, PNG ou WEBP."
-                    );
-
-                    return View(model);
-                }
-
-                // Cria a pasta caso ela ainda não exista.
-                string pasta = Path.Combine(
-                    _environment.WebRootPath,
-                    "imgs",
-                    "Usuarios"
-                );
-
-                Directory.CreateDirectory(pasta);
-
-                // Gera um nome único para o arquivo.
-                string nomeArquivo = $"{Guid.NewGuid():N}{extensao}";
-
-                string caminhoCompleto = Path.Combine(
-                    pasta,
-                    nomeArquivo
-                );
-
-                // Salva a imagem no wwwroot.
-                await using (var stream = new FileStream(
-                    caminhoCompleto,
-                    FileMode.CreateNew))
-                {
-                    await model.Foto.CopyToAsync(stream);
-                }
-
-                // Salva o caminho relativo no banco.
-                usuario.CaminhoFoto = $"/imgs/Usuarios/{nomeArquivo}";
+                usuario.CaminhoFoto = await FotoUpload.SalvarAsync(model.Foto, _environment, "Usuarios");
             }
 
             // Atualiza os dados do usuário.

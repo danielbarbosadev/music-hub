@@ -17,10 +17,12 @@ namespace music_hub.Controllers
     public class AlbumController : Controller
     {
         private readonly MusicHubContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-        public AlbumController(MusicHubContext context)
+        public AlbumController(MusicHubContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
         [HttpGet]
@@ -134,7 +136,7 @@ namespace music_hub.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cadastrar(Album album)
+        public async Task<IActionResult> Cadastrar([Bind("NomeAlbum,IdArtista,DataLancamento")] Album album, IFormFile? foto)
         {
             ModelState.Remove(nameof(album.IdArtistaNavigation));
 
@@ -146,12 +148,10 @@ namespace music_hub.Controllers
                     "Informe o nome do álbum.");
             }
 
-            // Validar caminho da foto
-            if (string.IsNullOrWhiteSpace(album.CaminhoFoto))
+            var erroFoto = FotoUpload.Validar(foto, obrigatoria: true);
+            if (erroFoto != null)
             {
-                ModelState.AddModelError(
-                    nameof(album.CaminhoFoto),
-                    "Informe o caminho da foto.");
+                ModelState.AddModelError(nameof(foto), erroFoto);
             }
 
             // Validar data de lançamento
@@ -198,11 +198,10 @@ namespace music_hub.Controllers
 
             // Salvar álbum no banco
             album.NomeAlbum = album.NomeAlbum.Trim();
-            album.CaminhoFoto = album.CaminhoFoto?.Trim();
 
             _context.Album.Add(album);
-
-            await _context.SaveChangesAsync();
+            await FotoUpload.SalvarCadastroAsync(
+                _context, foto, _environment, "Albuns", caminho => album.CaminhoFoto = caminho);
 
             TempData["Mensagem"] = "Álbum cadastrado com sucesso!";
 
