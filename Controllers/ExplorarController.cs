@@ -23,11 +23,14 @@ namespace music_hub.Controllers
 
                 Albuns = await _context.Album.AsNoTracking().OrderBy(static a => a.NomeAlbum).ToListAsync(),
 
+                Artistas = await _context.Artista.AsNoTracking().OrderBy(a => a.Nome).ToListAsync(),
+
                 Usuario = await _context.Usuario
                     .Where(u => !u.Excluido && u.TipoUsuario == "Ouvinte")
                     .OrderBy(u => u.Nome)
-                    .Select(u => new UsuarioExplorarViewModel {Nome = u.Nome, CaminhoFoto = u.CaminhoFoto, IdUsuario = u.IdUsuario})
+                    .Select(u => new UsuarioExplorarViewModel { Nome = u.Nome, CaminhoFoto = u.CaminhoFoto, IdUsuario = u.IdUsuario })
                     .ToListAsync()
+
             };
 
             return View(model);

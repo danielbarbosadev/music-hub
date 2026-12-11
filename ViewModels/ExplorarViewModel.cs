@@ -7,6 +7,7 @@ public class ExplorarViewModel
     public List<Musica> Musicas { get; set; } = [];
     public List<Album> Albuns { get; set; } = [];
     public List<UsuarioExplorarViewModel> Usuario { get; set; } = [];
+    public List<Artista> Artistas { get; set; } = [];
 }
 
 public class UsuarioExplorarViewModel

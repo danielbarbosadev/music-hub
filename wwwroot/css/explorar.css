@@ -70,3 +70,8 @@
     width: 4rem;
     height: 4rem;
 }
+
+.titulo-explorar
+{
+    display: grid;
+}

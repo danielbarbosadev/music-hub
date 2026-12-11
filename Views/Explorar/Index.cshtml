@@ -27,18 +27,24 @@
                 <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(musica.CaminhoFoto)
                          ? "~/imgs/user-perfil.svg"
                          : musica.CaminhoFoto)" alt="" width="64" height="64" />
-                <h3>@musica.NomeMusica</h3>
+                <div>
+                    <h3>@musica.NomeMusica</h3>
+                    <p>Música</p>
+                </div>
             </a>
         }
 
         @foreach (var usuario in Model.Usuario)
         {
-            <a class="cartao-midia resultado-busca" asp-controller="Perfil" asp-action="Detalhes"
+            <a class="cartao-midia resultado-busca" asp-controller="Perfil" asp-action="Index"
                asp-route-id="@usuario.IdUsuario" data-busca="@usuario.Nome" data-tipo="usuario">
                 <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(usuario.CaminhoFoto)
                          ? "~/imgs/user.svg"
                          : usuario.CaminhoFoto)" alt="" width="64" height="64" />
-                <h3>@usuario.Nome</h3>
+                <div>
+                    <h3>@usuario.Nome</h3>
+                    <p>Usuário</p>
+                </div>
             </a>
         }
 
@@ -49,7 +55,24 @@
                 <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(album.CaminhoFoto)
                          ? "~/imgs/"
                          : album.CaminhoFoto)" alt="" width="64" height="64" />
-                <h3>@album.NomeAlbum</h3>
+                <div>
+                    <h3>@album.NomeAlbum</h3>
+                    <p>Álbum</p>
+                </div>
+            </a>
+        }
+
+        @foreach (var artista in Model.Artistas)
+        {
+            <a class="cartao-midia resultado-busca" asp-controller="Album" asp-action="Detalhes"
+               asp-route-id="@artista.IdArtista" data-busca="@artista.Nome" data-tipo="album">
+                <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(artista.CaminhoFoto)
+                         ? "~/imgs/"
+                         : artista.CaminhoFoto)" alt="" width="64" height="64" />
+                <div>
+                    <h3>@artista.Nome</h3>
+                    <p>Artista</p>
+                </div>
             </a>
         }
     </div>
