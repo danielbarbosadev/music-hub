@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using music_hub.Data;
 using music_hub.Models;
 
@@ -28,14 +26,13 @@ namespace music_hub.Controllers
             return View();
         }
 
-
+        [HttpGet]
         public async Task<IActionResult> Detalhes(int id)
         {
-
-
             List<FaixaViewModel> faixas = await (
                 from mp in _context.MusicaPlaylist
-                join musica in _context.Musica on mp.IdMusica equals musica.IdMusica
+                join musica in _context.Musica
+                    on mp.IdMusica equals musica.IdMusica
                 where mp.IdPlaylist == id
                 orderby mp.Posicao
                 select new FaixaViewModel
@@ -47,10 +44,14 @@ namespace music_hub.Controllers
                 }
             ).ToListAsync();
 
-            int? idOuvinte = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id2) ? id2 : null;
+            int? idOuvinte = int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out var id2
+            ) ? id2 : null;
 
             var playlists = await _context.Playlist
-                .Where(p => p.IdOuvinte == idOuvinte && !p.ExcluirPlaylist)
+                .Where(p => p.IdOuvinte == idOuvinte &&
+                            !p.ExcluirPlaylist)
                 .OrderBy(p => p.Nome)
                 .Select(p => new PlaylistOpcaoViewModel
                 {
@@ -60,8 +61,16 @@ namespace music_hub.Controllers
                 .ToListAsync();
 
             var playlistInfo = await _context.Playlist
-                .Where(p => p.IdPlaylist == id && !p.ExcluirPlaylist)
-                .Select(p => new { p.Nome, NomeUsuario = p.IdOuvinteNavigation.Usuario.Nome })
+                .Where(p => p.IdPlaylist == id &&
+                            !p.ExcluirPlaylist)
+                .Select(p => new
+                {
+                    p.IdPlaylist,
+                    p.IdOuvinte,
+                    p.Nome,
+                    p.CaminhoFoto,
+                    NomeUsuario = p.IdOuvinteNavigation.Usuario.Nome
+                })
                 .FirstOrDefaultAsync();
 
             if (playlistInfo is null)
@@ -69,41 +78,68 @@ namespace music_hub.Controllers
 
             return View(new PlaylistDetalhesViewModel
             {
+                IdPlaylist = playlistInfo.IdPlaylist,
                 NomePlaylist = playlistInfo.Nome,
                 NomeUsuario = playlistInfo.NomeUsuario,
+                CaminhoFoto = playlistInfo.CaminhoFoto,
+
+                MinhaPlaylist = idOuvinte.HasValue &&
+                                playlistInfo.IdOuvinte == idOuvinte.Value,
+
                 Faixas = faixas,
                 Playlists = playlists
             });
         }
 
-        // Adiciona uma música no fim de uma playlist do usuário logado (INSERT em MUSICA_PLAYLIST).
         [Authorize(Roles = "Ouvinte, Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AdicionarMusica(int idPlaylist, int idMusica)
+        public async Task<IActionResult> AdicionarMusica(
+            int idPlaylist,
+            int idMusica)
         {
-            var valorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(valorId, out var idOuvinte))
-                return Unauthorized(new { mensagem = "Faça login para adicionar músicas." });
+            var valorId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier
+            );
 
-            // A playlist precisa existir, não estar excluída e ser do usuário logado
-            bool playlistEhDoUsuario = await _context.Playlist.AnyAsync(p =>
-                p.IdPlaylist == idPlaylist && p.IdOuvinte == idOuvinte && !p.ExcluirPlaylist);
+            if (!int.TryParse(valorId, out var idOuvinte))
+                return Unauthorized(new
+                {
+                    mensagem = "Faça login para adicionar músicas."
+                });
+
+            bool playlistEhDoUsuario = await _context.Playlist
+                .AnyAsync(p =>
+                    p.IdPlaylist == idPlaylist &&
+                    p.IdOuvinte == idOuvinte &&
+                    !p.ExcluirPlaylist
+                );
 
             if (!playlistEhDoUsuario)
-                return NotFound(new { mensagem = "Playlist não encontrada." });
+                return NotFound(new
+                {
+                    mensagem = "Playlist não encontrada."
+                });
 
-            if (!await _context.Musica.AnyAsync(m => m.IdMusica == idMusica))
-                return NotFound(new { mensagem = "Música não encontrada." });
+            if (!await _context.Musica.AnyAsync(
+                m => m.IdMusica == idMusica))
+                return NotFound(new
+                {
+                    mensagem = "Música não encontrada."
+                });
 
-            // A chave da tabela é (IdMusica, IdPlaylist): a mesma música não pode entrar duas vezes
             bool jaExiste = await _context.MusicaPlaylist
-                .AnyAsync(mp => mp.IdPlaylist == idPlaylist && mp.IdMusica == idMusica);
+                .AnyAsync(mp =>
+                    mp.IdPlaylist == idPlaylist &&
+                    mp.IdMusica == idMusica
+                );
 
             if (jaExiste)
-                return Conflict(new { mensagem = "Essa música já está na playlist." });
+                return Conflict(new
+                {
+                    mensagem = "Essa música já está na playlist."
+                });
 
-            // Nova música vai para o fim: maior posição + 1 (ou 1 se a playlist estiver vazia)
             int ultimaPosicao = await _context.MusicaPlaylist
                 .Where(mp => mp.IdPlaylist == idPlaylist)
                 .MaxAsync(mp => (int?)mp.Posicao) ?? 0;
@@ -116,9 +152,48 @@ namespace music_hub.Controllers
             });
 
             await _context.SaveChangesAsync();
-            return Json(new { mensagem = "Música adicionada à playlist!" });
+
+            return Json(new
+            {
+                mensagem = "Música adicionada à playlist!"
+            });
         }
 
+        [Authorize(Roles = "Ouvinte, Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ExcluirPlaylist(int id)
+        {
+            var valorId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier
+            );
 
+            if (!int.TryParse(valorId, out var idOuvinte))
+                return Unauthorized();
+
+            var playlist = await _context.Playlist
+                .FirstOrDefaultAsync(p =>
+                    p.IdPlaylist == id &&
+                    p.IdOuvinte == idOuvinte &&
+                    !p.ExcluirPlaylist
+                );
+
+            if (playlist is null)
+                return NotFound();
+
+            var musicasPlaylist = await _context.MusicaPlaylist
+                .Where(mp => mp.IdPlaylist == id)
+                .ToListAsync();
+
+            _context.MusicaPlaylist.RemoveRange(musicasPlaylist);
+
+            _context.Playlist.Remove(playlist);
+
+            await _context.SaveChangesAsync();
+
+            TempData["Mensagem"] = "Playlist excluída com sucesso!";
+
+            return RedirectToAction("Index", "Perfil");
+        }
     }
 }

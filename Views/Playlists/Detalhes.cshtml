@@ -1,95 +1,238 @@
 @model PlaylistDetalhesViewModel
 
 @{
-    ViewData["Title"] = "Playlist";
+    ViewData["Title"] = Model.NomePlaylist;
     ViewData["BodyClass"] = "";
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/popup-playlist.css" />
     <link rel="stylesheet" href="~/css/global.css">
     <link rel="stylesheet" href="~/css/acervo.css">
     <link rel="stylesheet" href="~/css/playlist.css">
+    <link rel="stylesheet" href="~/css/popup-playlist.css">
+    <link rel="stylesheet" href="~/css/popup-excluir-playlist.css">
 }
 
 <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
+
     <section class="ficha painel" aria-labelledby="titulo-acervo">
-         <img src="@(string.IsNullOrEmpty(Model.CaminhoFoto) ? "/imgs/user.png" : Model.CaminhoFoto)"
-             alt="Foto de perfil" class="avatar ficha-capa" width="208" height="208">
+
+        <img src="@(string.IsNullOrEmpty(Model.CaminhoFoto)
+                  ? Url.Content("~/imgs/Vector-1.svg")
+                  : Url.Content(Model.CaminhoFoto))" alt="Capa da playlist" class="ficha-capa" width="208"
+             height="208">
+
         <div class="ficha-info">
+
             <p class="ficha-categoria">Playlist</p>
-            <h1 id="titulo-acervo">@Model.NomePlaylist</h1>
-            <p class="ficha-autor"><a href="~/tela-perfil/Perfil.html">@Model.NomeUsuario</a></p>
-            <p class="texto-suave">@Model.Faixas.Count músicas</p>
+
+            <h1 id="titulo-acervo">
+                @Model.NomePlaylist
+            </h1>
+
+            <p class="ficha-autor">
+
+                <a href="~/tela-perfil/Perfil.html">
+                    @Model.NomeUsuario
+                </a>
+
+            </p>
+
+            <p class="texto-suave">
+                @Model.Faixas.Count músicas
+            </p>
+
         </div>
-        <div class="ficha-acoes">
-                <button class="botao botao--contorno botao--icone" type="button" aria-label="Excluir Playlist"
-                        disabled><img src="~/imgs/lixeira-icon.svg" alt="" width="18" height="18"></button>
+
+        @if (Model.MinhaPlaylist)
+        {
+            <div class="ficha-acoes">
+
+                <button class="botao botao--contorno botao--icone" id="abrir-popup-excluir" type="button"
+                        aria-label="Excluir playlist" title="Excluir playlist">
+
+                    <img src="~/imgs/lixeira-icon.svg" alt="" width="18" height="18">
+
+                </button>
+
             </div>
-        </section>
+        }
 
-        <section class="bloco" aria-labelledby="titulo-faixas" data-lista-faixas>
-            <div class="secao-cabecalho">
-                <h2 id="titulo-faixas" class="disco-titulo"><img src="~/imgs/cd-icon.svg" alt="" width="22" height="22">
-                    Faixas</h2>
-                    <div class="filtro-faixas" hidden>
-                        <label class="somente-leitor" for="filtro-faixas">Filtrar faixas pelo título</label>
-                        <img src="~/imgs/search-icon.svg" alt="" width="16" height="16">
-                        <input class="campo" id="filtro-faixas" type="search" placeholder="Filtrar faixas"
-                               aria-controls="faixas">
-                    </div>
-                </div>
+    </section>
 
-                <p class="somente-leitor" role="status" data-filtro-status></p>
-                <p class="texto-suave" data-filtro-vazio hidden>Nenhuma faixa encontrada.</p>
-                <ol id="faixas" class="faixas lista-limpa" role="list">
-                    @foreach (var faixa in Model.Faixas.OrderBy(f => f.Posicao))
+    <section class="bloco" aria-labelledby="titulo-faixas" data-lista-faixas>
+
+        <div class="secao-cabecalho">
+
+            <h2 id="titulo-faixas" class="disco-titulo">
+
+                <img src="~/imgs/cd-icon.svg" alt="" width="22" height="22">
+
+                Faixas
+
+            </h2>
+
+            <div class="filtro-faixas" hidden>
+
+                <label class="somente-leitor" for="filtro-faixas">
+
+                    Filtrar faixas pelo título
+
+                </label>
+
+                <img src="~/imgs/search-icon.svg" alt="" width="16" height="16">
+
+                <input class="campo" id="filtro-faixas" type="search" placeholder="Filtrar faixas"
+                       aria-controls="faixas">
+
+            </div>
+
+        </div>
+
+        <p class="somente-leitor" role="status" data-filtro-status></p>
+
+        <p class="texto-suave" data-filtro-vazio hidden>
+
+            Nenhuma faixa encontrada.
+
+        </p>
+
+        @if (Model.Faixas.Count == 0)
+        {
+            <p class="texto-suave">
+                Esta playlist ainda não possui músicas.
+            </p>
+        }
+
+        <ol id="faixas" class="faixas lista-limpa" role="list">
+
+            @foreach (var faixa in Model.Faixas.OrderBy(f => f.Posicao))
+            {
+                <li class="faixa">
+
+                    <span class="faixa-numero" aria-hidden="true">
+
+                        @(faixa.Posicao).
+
+                    </span>
+
+                    <a asp-action="Index" asp-controller="Musica" asp-route-id="@faixa.IdMusica">
+
+                        @faixa.NomeMusica
+
+                    </a>
+
+                    <button class="botao-adicionar-musica botao botao--contorno botao--icone" type="button"
+                            aria-label="Adicionar música à playlist" data-popup="popup-playlist"
+                            data-id-musica="@faixa.IdMusica" data-nome-musica="@faixa.NomeMusica">
+
+                        <img src="~/imgs/add-icon.svg" alt="" width="18" height="18">
+
+                    </button>
+
+                </li>
+            }
+
+        </ol>
+
+        <dialog id="popup-playlist" aria-labelledby="titulo-popup-playlist"
+                data-url="@Url.Action("AdicionarMusica", "Playlists")">
+
+            <h3 id="titulo-popup-playlist">
+                Adicionar à playlist
+            </h3>
+
+            <p class="texto-suave" data-popup-musica></p>
+
+            @if (Model.Playlists.Count == 0)
+            {
+                <p>Você ainda não tem playlists.</p>
+            }
+            else
+            {
+                <ul class="lista-limpa">
+
+                    @foreach (var playlist in Model.Playlists)
                     {
-                        <li class="faixa">
-                            <span class="faixa-numero" aria-hidden="true">@(faixa.Posicao).</span>
-                            <a asp-action="Index" asp-controller="Musica" asp-route-id="@faixa.IdMusica">
-                                @faixa.NomeMusica
-                            </a>
-                            <button class="botao-adicionar-musica botao botao--contorno botao--icone" type="button"
-                                    aria-label="Adicionar música à playlist" data-popup="popup-playlist"
-                                    data-id-musica="@faixa.IdMusica" data-nome-musica="@faixa.NomeMusica">
-                                <img src="~/imgs/add-icon.svg" alt="" width="18" height="18">
+                        <li>
+
+                            <button class="botao botao--contorno" type="button" data-id-playlist="@playlist.IdPlaylist">
+
+                                @playlist.Nome
+
                             </button>
+
                         </li>
                     }
-                </ol>
 
-                <dialog id="popup-playlist" aria-labelledby="titulo-popup-playlist"
-                        data-url="@Url.Action("AdicionarMusica", "Playlists")">
-                    <h3 id="titulo-popup-playlist">Adicionar à playlist</h3>
-                    <p class="texto-suave" data-popup-musica></p>
+                </ul>
+            }
 
-                    @if (Model.Playlists.Count == 0)
-                    {
-                        <p>Você ainda não tem playlists.</p>
-                    }
-                    else
-                    {
-                        <ul class="lista-limpa">
-                            @foreach (var playlist in Model.Playlists)
-                            {
-                                <li>
-                                    <button class="botao botao--contorno" type="button" data-id-playlist="@playlist.IdPlaylist">
-                                        @playlist.Nome
-                                    </button>
-                                </li>
-                            }
-                        </ul>
-                    }
+            <p role="status" data-popup-status></p>
 
-                    <p role="status" data-popup-status></p>
-                    <button id="btnFechar" class="botao-fechar-musica" type="button">Fechar</button>
-                </dialog>
-            </section>
-        </main>
+            <button id="btnFechar" class="botao-fechar-musica" type="button">
 
-        @section Scripts
-        {
-            <script src="~/js/login.js"></script>
-            <script src="~/js/adicionarMusicaPlaylist.js" asp-append-version="true"></script>
-        }
+                Fechar
+
+            </button>
+
+        </dialog>
+
+    </section>
+
+    @if (Model.MinhaPlaylist)
+    {
+        <dialog id="popup-excluir-playlist" class="popup-excluir-playlist" aria-labelledby="titulo-popup-excluir">
+
+            <div class="popup-excluir-conteudo">
+
+                <div class="icone-popup-excluir">
+
+                    <img src="~/imgs/lixeira-icon.svg" alt="" width="28" height="28">
+
+                </div>
+
+                <h2 id="titulo-popup-excluir">
+                    Excluir playlist?
+                </h2>
+
+                <p>
+                    Tem certeza de que deseja excluir a playlist
+                    <strong>@Model.NomePlaylist</strong>?
+                </p>
+
+                <p class="aviso-excluir">
+                    Essa ação não poderá ser desfeita.
+                </p>
+
+                <form asp-controller="Playlists" asp-action="ExcluirPlaylist" asp-route-id="@Model.IdPlaylist"
+                      asp-antiforgery="true" method="post" class="acoes-popup-excluir">
+
+                    <button type="button" id="cancelar-exclusao" class="botao-cancelar-exclusao" autofocus>
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit" class="botao-confirmar-exclusao">
+
+                        Confirmar
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </dialog>
+    }
+
+</main>
+
+@section Scripts {
+    <script src="~/js/login.js"></script>
+
+    <script src="~/js/adicionarMusicaPlaylist.js" asp-append-version="true"></script>
+
+    <script src="~/js/excluirPlaylist.js" asp-append-version="true"></script>
+}
