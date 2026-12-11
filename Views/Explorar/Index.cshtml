@@ -39,7 +39,7 @@
             <a class="cartao-midia resultado-busca" asp-controller="Perfil" asp-action="Index"
                asp-route-id="@usuario.IdUsuario" data-busca="@usuario.Nome" data-tipo="usuario">
                 <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(usuario.CaminhoFoto)
-                         ? "~/imgs/user.svg"
+                         ? "~/imgs/user.png"
                          : usuario.CaminhoFoto)" alt="" width="64" height="64" />
                 <div>
                     <h3>@usuario.Nome</h3>

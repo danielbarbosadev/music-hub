@@ -44,7 +44,7 @@
                     <a asp-action="Editar" asp-controller="Perfil" title="Editar perfil">
                         <img src="~/imgs/icone-editar.svg" alt="Editar perfil">
                     </a>
-                }   
+                }
             </a>
         </div>
     </div>
@@ -53,13 +53,36 @@
 </section>
 
 <!-- Playlists -->
-@if (Model.Usuario.TipoUsuario == "Ouvinte")
-{
-    <section class="bloco" id="minhas-playlists">
-
+<section class="bloco" id="minhas-playlists">
+    @if (Model.MeuPerfil)
+    {
         <h2 class="secao-cabecalho">
             Minhas playlists
+            <a asp-controller="Perfil" asp-action="CriarPlaylist" class="link-criar-playlist">
+                Criar playlist
+            </a>
         </h2>
+        <div class="grade-cartoes">
+            @foreach (var playlist in Model.Playlists)
+            {
+                <article class="cartao-midia">
+
+                    <h3>@playlist.Nome</h3>
+
+                    <p>@playlist.Descricao</p>
+
+                    <a asp-controller="Playlists" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">Ver playlist</a>
+
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="titulo-playlists">
+            <h2>Playlists disponíveis</h2>
+        </div>
+
 
         @if (Model.Playlists.Any())
         {
@@ -73,7 +96,7 @@
 
                         <p>@playlist.Descricao</p>
 
-                        <a asp-controller="Playlists" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">Ver playlist</a>
+                        <a href="/Playlist/Detalhes/@playlist.IdPlaylist">Ver playlist</a>
 
                     </article>
                 }
@@ -82,50 +105,8 @@
         }
         else
         {
-            <p>Você ainda não criou nenhuma playlist.</p>
+            <p>Não existem playlists disponíveis.</p>
         }
-
-    </section>
-
-    @if (Model.Usuario.TipoUsuario == "Ouvinte")
-    {
-        <section class="bloco" id="minhas-playlists">
-
-            
-            <div class="titulo-playlists">
-                <h2>Playlists disponíveis</h2>
-
-                <a asp-controller="Perfil" asp-action="CriarPlaylist" class="link-criar-playlist">
-                    Criar playlist
-                </a>
-            </div>
-
-
-            @if (Model.Playlists.Any())
-            {
-                <div class="grade-cartoes">
-
-                    @foreach (var playlist in Model.Playlists)
-                    {
-                        <article class="cartao-midia">
-
-                            <h3>@playlist.Nome</h3>
-
-                            <p>@playlist.Descricao</p>
-
-                            <a href="/Playlist/Detalhes/@playlist.IdPlaylist">Ver playlist</a>
-
-                        </article>
-                    }
-
-                </div>
-            }
-            else
-            {
-                <p>Não existem playlists disponíveis.</p>
-            }
-
-        </section>
     }
-}
+</section>
 </main>

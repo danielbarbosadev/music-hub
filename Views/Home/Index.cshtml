@@ -60,7 +60,7 @@
                 <div id="lista-musicas" class="grade-cartoes">
                     @foreach (var musica in Model.Musicas)
                     {
-                        <article class="cartao-midia">
+                        <a asp-controller="Musica" asp-action="Index" class="cartao-midia" asp-route-id="@musica.IdMusica">
                             <img src="@musica.CaminhoFoto" alt="" class="capa" width="240" height="240" loading="lazy"
                                  decoding="async">
                             <h3>@musica.NomeMusica</h3>
@@ -70,7 +70,7 @@
                             {
                                 <p>@dataMusica.Year</p>
                             }
-                        </article>
+                        </a>
                     }
                 </div>
 
@@ -176,7 +176,7 @@
         <div id="lista-artistas" class="grade-cartoes">
             @foreach (var artista in Model.Artistas)
             {
-                <article class="cartao-midia">
+                <a asp-controller="Artista" asp-action="Index" class="cartao-midia" asp-route-id="@artista.IdArtista">
                     @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
                     {
                         <img src="@artista.CaminhoFoto" alt="" class="avatar avatar-artista" width="240" height="240"
@@ -197,7 +197,7 @@
                         </span>
                     }
                     <h3>@artista.Nome</h3>
-                </article>
+                </a>
             }
         </div>
     </section>
