@@ -22,7 +22,7 @@
             <img src="@fotoPerfil" alt="Meu perfil" class="avatar" width="44"height="44">
         </button>
         <div class="opcoes-perfil" id="opcoesPerfil" hidden>
-            <a asp-controller="Perfil" asp-action="Index">Meu perfil</a>
+            <a asp-controller="Perfil" asp-action="index" asp-route-id="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">Meu perfil</a>
             <form asp-controller="Login" asp-action="Logout" method="post">
             <button type="submit">Logout</button>
             </form>
