@@ -14,7 +14,8 @@
 
 <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
     <section class="ficha painel" aria-labelledby="titulo-acervo">
-        <img src="~/imgs/capa-playlist.png" alt="" class="capa ficha-capa" width="208" height="208">
+         <img src="@(string.IsNullOrEmpty(Model.CaminhoFoto) ? "/imgs/user.png" : Model.CaminhoFoto)"
+             alt="Foto de perfil" class="avatar ficha-capa" width="208" height="208">
         <div class="ficha-info">
             <p class="ficha-categoria">Playlist</p>
             <h1 id="titulo-acervo">@Model.NomePlaylist</h1>

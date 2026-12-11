@@ -4,76 +4,92 @@
     ViewData["Title"] = "Criar Playlist";
 }
 
-<main class="pagina container">
+@section Styles {
+    <link rel="stylesheet" href="~/css/global.css">
+    <link rel="stylesheet" href="~/css/perfil.css">
+}
 
-    <h1>Criar Playlist</h1>
+<main id="conteudo"
+      class="pagina container pilha-secoes pagina-editar-perfil"
+      tabindex="-1">
+
+    <header class="cabecalho-editar">
+        <h1>Criar playlist</h1>
+
+        <p class="descricao-editar">
+            Crie uma playlist para organizar suas músicas favoritas.
+        </p>
+    </header>
 
     <form asp-action="CriarPlaylist"
           asp-controller="Perfil"
           method="post"
-          enctype="multipart/form-data">
+          enctype="multipart/form-data"
+          class="formulario-editar">
 
         @Html.AntiForgeryToken()
 
-        <div asp-validation-summary="ModelOnly"></div>
+        <div asp-validation-summary="ModelOnly"
+             class="erros-editar"></div>
 
+        <!-- Capa da playlist -->
         <section class="foto-perfil-editar">
 
-            <img id="preview-foto"
-                 src="~/imgs/capa-playlist.png"
-                 alt="Capa da playlist"
-                 width="120"
-                 height="120">
+            @await Html.PartialAsync("_CampoFotoCadastro", "~/imgs/Vector-1.svg")
 
-            <div class="info-foto">
+            </div>
 
-                <h2>Capa da playlist</h2>
+        </section>
 
-                <label asp-for="Foto" class="label-arquivo">
-                    Escolher foto
+        <!-- Campos da playlist -->
+        <section class="campos-editar">
+
+            <div class="campo-editar">
+
+                <label asp-for="Nome">
+                    Nome da playlist
                 </label>
 
-                <input asp-for="Foto"
-                       type="file"
-                       accept=".jpg,.jpeg,.png,.webp"
-                       class="input-arquivo">
+                <input asp-for="Nome"
+                       class="input-editar"
+                       placeholder="Digite o nome da playlist">
 
-                <span asp-validation-for="Foto"
+                <span asp-validation-for="Nome"
+                      class="mensagem-erro"></span>
+
+            </div>
+
+            <div class="campo-editar">
+
+                <label asp-for="Descricao">
+                    Descrição
+                </label>
+
+                <textarea asp-for="Descricao"
+                          class="input-editar"
+                          placeholder="Escreva uma descrição para sua playlist"></textarea>
+
+                <span asp-validation-for="Descricao"
                       class="mensagem-erro"></span>
 
             </div>
 
         </section>
 
-        <div class="campo">
+        <!-- Ações -->
+        <div class="acoes-editar">
 
-            <label asp-for="Nome">Nome da playlist</label>
+            <button type="submit" class="botao-salvar">
+                Criar playlist
+            </button>
 
-            <input asp-for="Nome"
-                   placeholder="Minha playlist">
-
-            <span asp-validation-for="Nome"></span>
-
-        </div>
-
-        <div class="campo">
-
-            <label asp-for="Descricao">Descrição</label>
-
-            <textarea asp-for="Descricao"
-                      placeholder="Descreva sua playlist..."></textarea>
-
-            <span asp-validation-for="Descricao"></span>
+            <a asp-action="Index"
+               asp-controller="Perfil"
+               class="botao-cancelar">
+                Cancelar
+            </a>
 
         </div>
-
-        <button type="submit" class="botao botao--primario">
-            Criar playlist
-        </button>
-
-        <a asp-action="Index" asp-controller="Perfil">
-            Cancelar
-        </a>
 
     </form>
 
