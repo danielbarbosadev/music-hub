@@ -16,8 +16,17 @@
             <img src="~/imgs/btn-ExplorarBussola.svg" alt="" width="18" height="18">Explorar</a>
         </nav>
 
-        <div class="cabecalho-acoes">
-            <a class="cabecalho-perfil" asp-controller="Perfil" asp-action="Index">
-                <img src="@fotoPerfil" alt="Meu perfil" class="avatar" width="44" height="44"></a>
-            </div>
-        </header>
+<div class="cabecalho-acoes">
+    <div class="menu-perfil">
+        <button type="button" class="cabecalho-perfil" id="botaoMenuPerfil" aria-label="Abrir menu do perfil" aria-expanded="false" aria-controls="opcoesPerfil">
+            <img src="@fotoPerfil" alt="Meu perfil" class="avatar" width="44"height="44">
+        </button>
+        <div class="opcoes-perfil" id="opcoesPerfil" hidden>
+            <a asp-controller="Perfil" asp-action="Index">Meu perfil</a>
+            <form asp-controller="Login" asp-action="Logout" method="post">
+            <button type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+</div>
+</header>

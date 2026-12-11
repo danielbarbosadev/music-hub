@@ -3,6 +3,8 @@ public class PlaylistDetalhesViewModel
     
     public string NomePlaylist { get; set; } = string.Empty;
     public List<FaixaViewModel> Faixas { get; set; } = new();
+
+    public List<PlaylistOpcaoViewModel> Playlists { get; set; } = new();
 }
 
 public class FaixaViewModel
