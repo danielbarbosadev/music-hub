@@ -466,7 +466,7 @@ namespace music_hub.Controllers
             if (ouvinte == null)
                 return NotFound("Ouvinte não encontrado.");
 
-            return View("~/Views/Playlists/Criar.cshtml",
+            return View("~/Views/Playlists/CriarPlaylist.cshtml",
                 new CriarPlaylistViewModel());
         }
 
@@ -499,7 +499,7 @@ namespace music_hub.Controllers
             model.Descricao = model.Descricao?.Trim();
 
             if (!ModelState.IsValid)
-                return View("~/Views/Playlists/Criar.cshtml", model);
+                return View("~/Views/Playlists/CriarPlaylist.cshtml", model);
 
             if (string.IsNullOrWhiteSpace(model.Nome))
             {
@@ -511,11 +511,32 @@ namespace music_hub.Controllers
                 model.Nome = $"Playlist {quantidade + 1}";
             }
 
+            string? caminhoFoto = null;
+
+            if (model.Foto != null && model.Foto.Length > 0)
+            {
+                var erroFoto = FotoUpload.Validar(model.Foto);
+
+                if (erroFoto != null)
+                {
+                    ModelState.AddModelError(nameof(model.Foto), erroFoto);
+
+                    return View("~/Views/Playlists/CriarPlaylist.cshtml", model);
+                }
+
+                caminhoFoto = await FotoUpload.SalvarAsync(
+                    model.Foto,
+                    _environment,
+                    "Playlists"
+                );
+            }
+
             var playlist = new Playlist
             {
-                IdOuvinte = id,
+                IdOuvinte = ouvinte.IdOuvinte,
                 Nome = model.Nome,
                 Descricao = model.Descricao,
+                CaminhoFoto = caminhoFoto,
                 ExcluirPlaylist = false
             };
 
