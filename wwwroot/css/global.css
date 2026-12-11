@@ -173,10 +173,6 @@ button, input, select {
     transition: background-color var(--transicao-cor), color var(--transicao-cor);
 }
 
-.botao:hover:not(:disabled) {
-    background: var(--cor-primaria-hover);
-}
-
 .botao--contorno {
     border-color: var(--cor-borda-campo);
     background: var(--cor-superficie);
@@ -196,17 +192,13 @@ button, input, select {
     width: var(--alvo-controle);
     flex: 0 0 auto;
     padding: 0;
+    cursor: pointer;
 }
 
 .botao img {
     width: 1.125rem;
     height: 1.125rem;
     object-fit: contain;
-}
-
-.botao:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
 }
 
 .campo {
@@ -298,6 +290,11 @@ button, input, select {
     gap: var(--espaco-1);
 }
 
+.rodape-grupos a
+{
+    text-decoration: none;
+}
+
 .rodape-base, .rodape-termos {
     display: flex;
     flex-wrap: wrap;
@@ -335,6 +332,16 @@ button, input, select {
     background: var(--cor-superficie);
 }
 
+.painel a
+{
+    text-decoration: none;
+}
+
+.painel a:hover
+{
+    color: var(--cor-primaria);
+}
+
 .grade-cartoes {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -361,7 +368,6 @@ button, input, select {
 
 .cartao-midia a:hover {
     color: var(--cor-primaria);
-    text-decoration: underline;
 }
 
 .cartao-midia p {
