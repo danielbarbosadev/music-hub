@@ -1,4 +1,7 @@
-﻿-- =============================================================
+﻿USE [MusicHubDB];
+GO
+
+-- =============================================================
 -- Music Hub: carga de artistas, álbuns e músicas
 -- Pode ser executado mais de uma vez: só insere o que ainda não existe.
 -- Requer as imagens em wwwroot/imgs/Artistas e wwwroot/imgs/Albuns.
@@ -38,7 +41,7 @@ WHERE NOT EXISTS (SELECT 1 FROM ARTISTA a WHERE a.Nome = v.Nome);
 
 -- Álbuns
 INSERT INTO ALBUM (IdArtista, IdCategoria, NomeAlbum, CaminhoFoto, DataLancamento)
-SELECT ar.IdArtista, c.IdCategoria, v.NomeAlbum, v.CaminhoFoto, v.DataLancamento
+SELECT ar.IdArtista, c.IdCategoria, v.NomeAlbum, v.CaminhoFoto, CONVERT(date, v.DataLancamento, 23)
 FROM (VALUES
     ('Pink Floyd',               'Rock', 'The Dark Side of the Moon',        '/imgs/Albuns/72011a3ef3064c6b83e61ef19e4c689d.webp', '1973-03-23'),
     ('Pink Floyd',               'Rock', 'The Piper at the Gates of Dawn',   '/imgs/Albuns/d1bfa7ab58c54b168f06c882f7be3497.webp', '1967-08-04'),
