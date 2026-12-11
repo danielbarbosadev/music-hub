@@ -11,6 +11,8 @@ public partial class VwPlaylistComQuantidade
 
     public string? Descricao { get; set; }
 
+    public string? CaminhoFoto { get; set; }
+
     public bool ExcluirPlaylist { get; set; }
 
     public DateTime DataCriacao { get; set; }
