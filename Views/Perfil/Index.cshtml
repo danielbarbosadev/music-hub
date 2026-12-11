@@ -13,7 +13,13 @@
 
 <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
 
-    <!-- Informações do perfil -->
+    @if (TempData["Mensagem"] != null)
+    {
+        <p class="mensagem-sucesso">
+            @TempData["Mensagem"]
+        </p>
+    }
+
     <section class="ficha ficha--pessoa painel" aria-labelledby="perfil">
 
         <img src="@(string.IsNullOrEmpty(Model.Usuario.CaminhoFoto) ? "/imgs/perfil-padrao.svg" : Model.Usuario.CaminhoFoto)"
@@ -80,6 +86,46 @@
         }
 
     </section>
-}
 
+    @if (Model.Usuario.TipoUsuario == "Ouvinte")
+    {
+        <section class="bloco" id="minhas-playlists">
+
+            
+            <div class="titulo-playlists">
+                <h2>Playlists disponíveis</h2>
+
+                <a asp-controller="Perfil" asp-action="CriarPlaylist" class="link-criar-playlist">
+                    Criar playlist
+                </a>
+            </div>
+
+
+            @if (Model.Playlists.Any())
+            {
+                <div class="grade-cartoes">
+
+                    @foreach (var playlist in Model.Playlists)
+                    {
+                        <article class="cartao-midia">
+
+                            <h3>@playlist.Nome</h3>
+
+                            <p>@playlist.Descricao</p>
+
+                            <a href="/Playlist/Detalhes/@playlist.IdPlaylist">Ver playlist</a>
+
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <p>Não existem playlists disponíveis.</p>
+            }
+
+        </section>
+    }
+}
 </main>

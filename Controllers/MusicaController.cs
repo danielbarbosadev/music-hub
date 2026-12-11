@@ -73,11 +73,8 @@ namespace music_hub.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cadastrar([Bind("NomeMusica,IdArtista,IdAlbum,IdCategoria,DataLancamento,CaminhoAudio")] Musica musica, IFormFile? foto)
         {
-
             ModelState.Remove(nameof(musica.IdArtistaNavigation));
             ModelState.Remove(nameof(musica.IdCategoriaNavigation));
-
-            // Validar nome da música
 
             if (string.IsNullOrWhiteSpace(musica.NomeMusica))
             {
@@ -102,8 +99,6 @@ namespace music_hub.Controllers
                     "Informe a data de lançamento.");
             }
 
-            // Validar link do Spotify
-
             if (string.IsNullOrWhiteSpace(musica.CaminhoAudio))
             {
                 ModelState.AddModelError(
@@ -121,8 +116,6 @@ namespace music_hub.Controllers
                     nameof(musica.CaminhoAudio),
                     "Informe um link válido do Spotify.");
             }
-
-            // Verificar se o artista existe
 
             bool artistaExiste = await _context.Artista
                 .AnyAsync(a => a.IdArtista == musica.IdArtista);
@@ -150,9 +143,10 @@ namespace music_hub.Controllers
 
             if (musica.IdAlbum.HasValue)
             {
-                bool albumValido = await _context.Album.AnyAsync(a =>
-                    a.IdAlbum == musica.IdAlbum &&
-                    a.IdArtista == musica.IdArtista);
+                bool albumValido = await _context.Album
+                    .AnyAsync(a =>
+                        a.IdAlbum == musica.IdAlbum &&
+                        a.IdArtista == musica.IdArtista);
 
                 if (!albumValido)
                 {
@@ -161,8 +155,6 @@ namespace music_hub.Controllers
                         "O álbum selecionado não pertence ao artista escolhido.");
                 }
             }
-
-            // Verificar se existem erros
 
             if (!ModelState.IsValid)
             {
@@ -200,8 +192,7 @@ namespace music_hub.Controllers
             await FotoUpload.SalvarCadastroAsync(
                 _context, foto, _environment, "Musicas", caminho => musica.CaminhoFoto = caminho ?? fotoPadrao);
 
-            TempData["Mensagem"] =
-                "Música cadastrada com sucesso!";
+            TempData["Mensagem"] = "Música cadastrada com sucesso!";
 
             return RedirectToAction(nameof(Excluir));
         }
@@ -223,12 +214,6 @@ namespace music_hub.Controllers
             return View(musicas);
         }
 
-
-        // EXCLUIR MÚSICA
-
-
-        // EXCLUIR MÚSICA
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
@@ -247,10 +232,8 @@ namespace music_hub.Controllers
             // Remover vínculos com playlists
             _context.MusicaPlaylist.RemoveRange(musica.MusicaPlaylist);
 
-            // Remover vínculos com favoritos
             musica.IdOuvinte.Clear();
 
-            // Remover música
             _context.Musica.Remove(musica);
 
             await _context.SaveChangesAsync();
