@@ -6,7 +6,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/global.css">
-    <link rel="stylesheet" href="~/css/perfil.css">
+    <link rel="stylesheet" href="~/css/CriarPlaylist.css">
 }
 
 <main id="conteudo"
@@ -14,11 +14,13 @@
       tabindex="-1">
 
     <header class="cabecalho-editar">
+
         <h1>Criar playlist</h1>
 
         <p class="descricao-editar">
             Crie uma playlist para organizar suas músicas favoritas.
         </p>
+
     </header>
 
     <form asp-action="CriarPlaylist"
@@ -32,16 +34,12 @@
         <div asp-validation-summary="ModelOnly"
              class="erros-editar"></div>
 
-        <!-- Capa da playlist -->
         <section class="foto-perfil-editar">
 
             @await Html.PartialAsync("_CampoFotoCadastro", "~/imgs/Vector-1.svg")
 
-            </div>
-
         </section>
 
-        <!-- Campos da playlist -->
         <section class="campos-editar">
 
             <div class="campo-editar">
@@ -52,7 +50,7 @@
 
                 <input asp-for="Nome"
                        class="input-editar"
-                       placeholder="Digite o nome da playlist">
+                       placeholder="Digite o nome da playlist (opcional)">
 
                 <span asp-validation-for="Nome"
                       class="mensagem-erro"></span>
@@ -67,7 +65,7 @@
 
                 <textarea asp-for="Descricao"
                           class="input-editar"
-                          placeholder="Escreva uma descrição para sua playlist"></textarea>
+                          placeholder="Escreva uma descrição para sua playlist (opcional)"></textarea>
 
                 <span asp-validation-for="Descricao"
                       class="mensagem-erro"></span>
@@ -76,7 +74,6 @@
 
         </section>
 
-        <!-- Ações -->
         <div class="acoes-editar">
 
             <button type="submit" class="botao-salvar">

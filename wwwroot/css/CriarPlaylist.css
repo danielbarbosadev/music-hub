@@ -1,20 +1,249 @@
+.pagina-editar-perfil {
+    width: 100%;
+    max-width: var(--largura-maxima);
+    margin: 0 auto;
+    padding: var(--espaco-pagina);
+    box-sizing: border-box;
+}
+
+.cabecalho-editar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+}
+
+.cabecalho-editar h1 {
+    font-size: 2.5rem;
+    color: var(--cor-texto);
+}
+
+.descricao-editar {
+    font-size: 1rem;
+    color: var(--cor-texto-suave);
+}
+
+.formulario-editar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-6);
+
+    width: 100%;
+    padding: var(--espaco-7);
+
+    background-color: var(--cor-superficie);
+    border: var(--borda);
+    border-radius: var(--raio-painel);
+
+    box-sizing: border-box;
+}
+
 .foto-perfil-editar {
     display: flex;
     align-items: center;
-    gap: var(--espaco-5);
-    margin-bottom: var(--espaco-6);
+    gap: var(--espaco-6);
+
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
-#preview-foto {
-    width: 120px;
-    height: 120px;
+.foto-perfil-editar img {
+    width: 180px;
+    height: 180px;
+
     object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-card);
+    background-color: var(--cor-superficie-suave);
+}
+
+.foto-perfil-editar input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.foto-perfil-editar:focus-within .label-arquivo {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 3px;
 }
 
 .info-foto {
     display: flex;
     flex-direction: column;
-    gap: var(--espaco-2);
+    align-items: flex-start;
+    gap: var(--espaco-3);
+}
+
+.info-foto h2 {
+    font-size: 1.25rem;
+    color: var(--cor-texto);
+}
+
+.info-foto p {
+    font-size: 0.875rem;
+    color: var(--cor-texto-suave);
+}
+
+.campos-editar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+
+    padding-top: var(--espaco-5);
+    border-top: var(--borda);
+}
+
+.campo-editar label {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--cor-texto);
+}
+
+.input-editar {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: var(--espaco-4);
+
+    font-family: var(--fonte);
+    font-size: 1rem;
+
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+
+    border: var(--borda-campo);
+    border-radius: var(--raio-campo);
+
+    box-sizing: border-box;
+}
+
+.input-editar::placeholder {
+    color: var(--cor-texto-suave);
+}
+
+.input-editar:focus {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+textarea.input-editar {
+    min-height: 180px;
+    resize: vertical;
+}
+
+.acoes-editar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--espaco-4);
+
+    padding-top: var(--espaco-5);
+    border-top: var(--borda);
+}
+
+.label-arquivo,
+.botao-salvar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 3.5rem;
+    padding: var(--espaco-4) var(--espaco-6);
+
+    background-color: var(--cor-primaria);
+    color: var(--cor-sobre-escuro);
+
+    border: none;
+    border-radius: var(--raio-campo);
+
+    font-family: var(--fonte);
+    font-size: 1rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    box-sizing: border-box;
+
+    transition: background-color var(--transicao-cor);
+}
+
+.label-arquivo:hover,
+.botao-salvar:hover {
+    background-color: var(--cor-primaria-hover);
+}
+
+.botao-cancelar {
+    padding: var(--espaco-4) var(--espaco-5);
+
+    color: var(--cor-link);
+
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.botao-cancelar:hover {
+    text-decoration: underline;
+}
+
+.mensagem-erro,
+.erros-editar {
+    color: var(--cor-primaria);
+    font-size: 0.875rem;
+}
+
+.mensagem-erro:empty,
+.erros-editar:empty,
+.validation-summary-valid {
+    display: none;
+}
+
+.input-validation-error {
+    border-color: var(--cor-primaria);
+}
+
+@media (max-width: 768px) {
+
+    .pagina-editar-perfil {
+        padding: var(--espaco-4);
+    }
+
+    .cabecalho-editar h1 {
+        font-size: 2rem;
+    }
+
+    .formulario-editar {
+        padding: var(--espaco-5);
+    }
+
+    .foto-perfil-editar img {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .formulario-editar {
+        padding: var(--espaco-4);
+    }
+
+    .foto-perfil-editar {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .info-foto {
+        align-items: center;
+    }
+
+    .acoes-editar {
+        flex-direction: column;
+    }
+
+    .botao-salvar,
+    .botao-cancelar {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
 }
