@@ -1,7 +1,9 @@
 @model music_hub.ViewModels.PerfilViewModel
 
 @{
-    ViewData["Title"] = "Meu Perfil";
+    ViewData["Title"] = Model.MeuPerfil
+    ? "Meu Perfil"
+    : $"Perfil de {Model.Usuario.Nome}";
 }
 
 @section Styles {
@@ -19,66 +21,65 @@
 
         <div class="ficha-info">
 
-            <h1 id="perfil">
-                @Model.Usuario.Nome
-            </h1>
+            <h1 id="perfil">@Model.Usuario.Nome</h1>
 
-            <p class="texto-suave">
-                @Model.Usuario.Email
-            </p>
+            @if (Model.MeuPerfil)
+            {
+                <p class="texto-suave">@Model.Usuario.Email</p>
+            }
 
             <ul class="ficha-estatisticas lista-limpa" role="list">
-
-                <li>
-                    @Model.Playlists.Count playlists
-                </li>
-
+                <li>@Model.Playlists.Count playlists</li>
             </ul>
 
             <div class="ficha-acoes">
-                <a asp-action="Editar" asp-controller="Perfil">
-                    <img src="~/imgs/icone-editar.svg" alt="botão de editar">
-                </a>
-            </div>
+                @if (Model.MeuPerfil)
+                {
+                    <a asp-action="Editar" asp-controller="Perfil" title="Editar perfil">
+                        <img src="~/imgs/icone-editar.svg" alt="Editar perfil">
+                    </a>
+                }   
+            </a>
         </div>
+    </div>
 
+
+</section>
+
+<!-- Playlists -->
+@if (Model.Usuario.TipoUsuario == "Ouvinte")
+{
+    <section class="bloco" id="minhas-playlists">
+
+        <h2 class="secao-cabecalho">
+            Minhas playlists
+        </h2>
+
+        @if (Model.Playlists.Any())
+        {
+            <div class="grade-cartoes">
+
+                @foreach (var playlist in Model.Playlists)
+                {
+                    <article class="cartao-midia">
+
+                        <h3>@playlist.Nome</h3>
+
+                        <p>@playlist.Descricao</p>
+
+                        <a asp-controller="Playlists" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">Ver playlist</a>
+
+                    </article>
+                }
+
+            </div>
+        }
+        else
+        {
+            <p>Você ainda não criou nenhuma playlist.</p>
+        }
 
     </section>
-
-    <!-- Playlists -->
-    @if (Model.Usuario.TipoUsuario == "Ouvinte")
-    {
-        <section class="bloco" id="minhas-playlists">
-
-            <h2 class="secao-cabecalho">
-                Minhas playlists
-            </h2>
-
-            @if (Model.Playlists.Any())
-            {
-                <div class="grade-cartoes">
-
-                    @foreach (var playlist in Model.Playlists)
-                    {
-                        <article class="cartao-midia">
-
-                            <h3>@playlist.Nome</h3>
-
-                            <p>@playlist.Descricao</p>
-
-                            <a asp-controller="Playlists" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">Ver playlist</a>
-
-                        </article>
-                    }
-
-                </div>
-            }
-            else
-            {
-                <p>Você ainda não criou nenhuma playlist.</p>
-            }
-
-        </section>
-    }
+}
 
 </main>

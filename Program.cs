@@ -62,6 +62,12 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
+    name: "perfil",
+    pattern: "Perfil/{id:int}",
+    defaults: new { controller = "Perfil", action = "Index" }
+);
+
+app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Login}/{action=Index}/{id?}")
     .WithStaticAssets();
