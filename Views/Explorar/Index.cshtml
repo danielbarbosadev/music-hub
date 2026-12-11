@@ -1,0 +1,79 @@
+@model ExplorarViewModel
+
+@{
+    ViewData["Title"] = "Explorar";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/explorar.css">
+}
+
+<main id="conteudo" class="pagina container pagina-explorar" tabindex="-1">
+
+    <div class="busca-explorar">
+        <label for="busca">Pesquisar músicas, usuários ou álbuns</label>
+
+        <div class="campo-busca">
+            <input id="busca" class="campo" type="search" placeholder="Digite um nome" />
+            <img src="~/imgs/search-icon.svg" alt="" width="20" height="20" />
+        </div>
+    </div>
+
+    <div class="grade-cartoes">
+        @foreach (var musica in Model.Musicas)
+        {
+            <a class="cartao-midia resultado-busca" asp-controller="Musica" asp-action="Index"
+               asp-route-id="@musica.IdMusica" data-busca="@musica.NomeMusica" data-tipo="musica">
+                <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(musica.CaminhoFoto)
+                         ? "~/imgs/user-perfil.svg"
+                         : musica.CaminhoFoto)" alt="" width="64" height="64" />
+                <h3>@musica.NomeMusica</h3>
+            </a>
+        }
+
+        @foreach (var usuario in Model.Usuario)
+        {
+            <a class="cartao-midia resultado-busca" asp-controller="Perfil" asp-action="Detalhes"
+               asp-route-id="@usuario.IdUsuario" data-busca="@usuario.Nome" data-tipo="usuario">
+                <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(usuario.CaminhoFoto)
+                         ? "~/imgs/user.svg"
+                         : usuario.CaminhoFoto)" alt="" width="64" height="64" />
+                <h3>@usuario.Nome</h3>
+            </a>
+        }
+
+        @foreach (var album in Model.Albuns)
+        {
+            <a class="cartao-midia resultado-busca" asp-controller="Album" asp-action="Detalhes"
+               asp-route-id="@album.IdAlbum" data-busca="@album.NomeAlbum" data-tipo="album">
+                <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(album.CaminhoFoto)
+                         ? "~/imgs/"
+                         : album.CaminhoFoto)" alt="" width="64" height="64" />
+                <h3>@album.NomeAlbum</h3>
+            </a>
+        }
+    </div>
+
+
+    @* MENSAGEM SE NÃO ACHAR NENHUM RESULTADO *@
+
+    <p id="mensagem-vazia" hidden>Nenhum resultado encontrado.</p>
+
+    <nav class="paginacao-explorar" aria-label="Paginação dos resultados">
+        <button id="pagina-anterior" type="button" class="botao botao--contorno">
+            <img src="~/imgs/arrow-left.svg" alt="" srcset="">
+        </button>
+
+        <span>Página <span id="pagina-atual">1</span></span>
+
+        <button id="proxima-pagina" type="button" class="botao botao--contorno">
+            <img src="~/imgs/arrow-right.svg" alt="" srcset="">
+        </button>
+    </nav>
+
+    <p id="informacao-paginacao" aria-live="polite"></p>
+</main>
+
+@section Scripts {
+    <script src="~/js/explorar.js" asp-append-version="true"></script>
+}

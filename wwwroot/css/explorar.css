@@ -1,0 +1,72 @@
+.pagina-explorar {
+    display: grid;
+    align-content: start;
+    gap: var(--espaco-5);
+}
+
+.busca-explorar {
+    display: grid;
+    gap: var(--espaco-2);
+    width: min(100%, 42rem);
+    
+}
+
+.campo-busca {
+    position: relative;
+}
+
+.campo-busca input {
+    padding-left: 3rem;
+    outline: none;
+}
+
+.campo-busca img {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.pagina-explorar .resultado-busca {
+    padding: var(--espaco-4);
+    border: var(--borda);
+    border-radius: var(--raio-card);
+    background: var(--cor-superficie);
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    transition: 200ms;
+    text-decoration: none;
+    align-items: center;
+    gap: 20px;
+}
+
+.pagina-explorar .resultado-busca:hover
+{
+    background: var(--cor-superficie-suave);
+    transform: scale(1.025);
+}
+
+.paginacao-explorar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+}
+
+.paginacao-explorar button
+{
+    opacity: .55;
+    cursor: pointer;
+}
+
+.paginacao-explorar button:hover
+{
+    background: var(--cor-superficie-suave);
+}
+
+.avatar-ouvinte {
+    width: 4rem;
+    height: 4rem;
+}
