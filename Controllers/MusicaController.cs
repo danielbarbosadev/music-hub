@@ -42,6 +42,17 @@ namespace music_hub.Controllers
                     o.IdOuvinte == idOuvinte.Value &&
                     o.IdMusica.Any(m => m.IdMusica == id));
 
+            // Playlists do usuário para o popup de "adicionar música à playlist"
+            ViewBag.Playlists = await _context.Playlist
+                .Where(p => p.IdOuvinte == idOuvinte && !p.ExcluirPlaylist)
+                .OrderBy(p => p.Nome)
+                .Select(p => new PlaylistOpcaoViewModel
+                {
+                    IdPlaylist = p.IdPlaylist,
+                    Nome = p.Nome
+                })
+                .ToListAsync();
+
             return View(musica);
         }
 

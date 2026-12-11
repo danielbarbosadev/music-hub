@@ -22,40 +22,45 @@ namespace music_hub.Controllers
             _environment = environment;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? id)
         {
-            // Recupera o ID do usuário conectado
-            var idUsuario = User.FindFirstValue(
+            // ID de quem está conectado
+            var idUsuarioLogado = User.FindFirstValue(
                 ClaimTypes.NameIdentifier
             );
 
-            if (!int.TryParse(idUsuario, out int id))
-            {
+            if (!int.TryParse(idUsuarioLogado, out int idLogado))
                 return Unauthorized();
-            }
 
-            // Consulta o usuário
+            // Se não receber ID, mostra o próprio perfil.
+            // Se receber, mostra o perfil correspondente.
+            int idPerfil = id ?? idLogado;
+
             var usuario = await _context.Usuario
                 .FirstOrDefaultAsync(u =>
-                    u.IdUsuario == id &&
+                    u.IdUsuario == idPerfil &&
                     !u.Excluido
                 );
 
             if (usuario == null)
-            {
                 return NotFound();
-            }
 
             var perfil = new PerfilViewModel
             {
-                Usuario = usuario
+                Usuario = usuario,
+
+                // Compara o perfil acessado com quem está conectado.
+                MeuPerfil = idPerfil == idLogado
             };
 
-            // Se for ouvinte, carrega as playlists criadas por ele
+            // Carrega as playlists do usuário visualizado.
             if (usuario.TipoUsuario == "Ouvinte")
             {
                 perfil.Playlists = await _context.Playlist
-                    .Where(p => p.IdOuvinte == id && !p.ExcluirPlaylist)
+                    .Where(p =>
+                        p.IdOuvinte == idPerfil &&
+                        !p.ExcluirPlaylist
+                    )
                     .OrderBy(p => p.Nome)
                     .ToListAsync();
             }

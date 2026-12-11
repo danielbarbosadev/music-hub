@@ -7,5 +7,9 @@ namespace music_hub.ViewModels
         public Usuario Usuario { get; set; } = null!;
 
         public List<Playlist> Playlists { get; set; } = new();
+
+        public bool MeuPerfil { get; set; }
+
+        public bool EstaSeguindo { get; set; }
     }
 }

@@ -53,13 +53,19 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseRouting();
 app.UseStaticFiles();
+app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "perfil",
+    pattern: "Perfil/{id:int}",
+    defaults: new { controller = "Perfil", action = "Index" }
+);
 
 app.MapControllerRoute(
     name: "default",
