@@ -7,6 +7,8 @@ public partial class Playlist
 {
     public int IdPlaylist { get; set; }
 
+    public int IdOuvinte { get; set; }
+
     public string Nome { get; set; } = null!;
 
     public string? Descricao { get; set; }
@@ -15,5 +17,7 @@ public partial class Playlist
 
     public DateTime DataCriacao { get; set; }
 
-    public virtual ICollection<Musica> IdMusica { get; set; } = new List<Musica>();
+    public virtual Ouvinte IdOuvinteNavigation { get; set; } = null!;
+
+    public virtual ICollection<MusicaPlaylist> MusicaPlaylist { get; set; } = new List<MusicaPlaylist>();
 }

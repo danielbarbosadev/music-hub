@@ -15,5 +15,7 @@ public partial class VwPlaylistComQuantidade
 
     public DateTime DataCriacao { get; set; }
 
+    public int IdOuvinte { get; set; }
+
     public int? QuantidadeMusicas { get; set; }
 }
