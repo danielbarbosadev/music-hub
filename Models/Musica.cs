@@ -11,17 +11,21 @@ public partial class Musica
 
     public int? IdAlbum { get; set; }
 
+    public int IdCategoria { get; set; }
+
     public string NomeMusica { get; set; } = null!;
 
-    public string CaminhoFoto { get; set; } = null!;
-
-    public DateOnly DataLancamento { get; set; }
-
     public string? CaminhoAudio { get; set; }
+
+    public string? CaminhoFoto { get; set; }
+
+    public DateTime? DataLancamento { get; set; }
 
     public virtual Album? Album { get; set; }
 
     public virtual Artista IdArtistaNavigation { get; set; } = null!;
+
+    public virtual Categoria IdCategoriaNavigation { get; set; } = null!;
 
     public virtual ICollection<MusicaPlaylist> MusicaPlaylist { get; set; } = new List<MusicaPlaylist>();
 

@@ -5,11 +5,11 @@ namespace music_hub.Models;
 
 public partial class Admin
 {
-    public int IdAdmin { get; set; }
+    public int IdAdministrador { get; set; }
 
-    public string? Nif { get; set; }
+    public string Nif { get; set; } = null!;
 
-    public byte TipoPerfil { get; set; }
+    public string TipoUsuario { get; set; } = null!;
 
     public virtual Usuario Usuario { get; set; } = null!;
 }

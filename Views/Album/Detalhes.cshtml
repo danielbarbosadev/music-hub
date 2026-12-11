@@ -1,0 +1,109 @@
+@model AlbumDetalhesViewModel;
+
+@{
+    ViewData["Title"] = "Album";
+    ViewData["BodyClass"] = "home-page";
+}
+
+@section Scripts {
+    <script src="~/js/faixas.js" asp-append-version="true"></script>
+    <script src="~/js/botaoFavorito.js" asp-append-version="true"></script>
+    <script src="~/js/adicionarMusicaPlaylist.js" asp-append-version="true"></script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/global.css" />
+    <link rel="stylesheet" href="~/css/acervo.css" />
+    <link rel="stylesheet" href="~/css/album.css" />
+    <link rel="stylesheet" href="~/css/popup-playlist.css" />
+}
+<main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
+    <section class="ficha painel" aria-labelledby="titulo-acervo">
+        <img src="@(string.IsNullOrWhiteSpace(Model.CaminhoFoto)
+             ? Url.Content("~/imgs/album-cover.jpg")
+             : Url.Content(Model.CaminhoFoto))" alt="" class="capa ficha-capa" width="208" height="208">
+        <div class="ficha-info">
+            <p class="ficha-categoria">Álbum</p>
+            <h1 id="titulo-acervo">@Model.NomeAlbum</h1>
+            <p class="ficha-autor">@Model.NomeArtista</p>
+            <p class="texto-suave">@Model.NomeCategoria · @Model.Faixas.Count músicas</p>
+        </div>
+        <div class="ficha-acoes">
+            @Html.AntiForgeryToken()
+            <button class="botao botao--contorno botao--icone @(Model.Favoritado ? "favoritado" : "")" type="button"
+                    data-favoritar-album data-url="@Url.Action("Favoritar", "Album", new { id = Model.IdAlbum })"
+                    aria-pressed="@(Model.Favoritado ? "true" : "false")"
+                    aria-label="@(Model.Favoritado ? "Desfavoritar álbum" : "Favoritar álbum")">
+                <img src="@(Model.Favoritado ? Url.Content("~/imgs/favorite-icon-filled.svg") : Url.Content("~/imgs/favorite-icon.svg"))"
+                     alt="" width="18" height="18">
+            </button>
+            <a class="botao botao--icone" href="" target="_blank" rel="noopener noreferrer"
+               aria-label="Abrir álbum no Spotify"><img src="~/imgs/play-icon.svg" alt="" width="18" height="18"></a>
+            <button class="botao botao--contorno botao--icone" type="button" aria-label="Adicionar álbum">
+                <img src="~/imgs/add-icon.svg" alt="" width="18" height="18">
+            </button>
+        </div>
+    </section>
+
+    <section class="bloco" aria-labelledby="titulo-faixas" data-lista-faixas>
+        <div class="secao-cabecalho">
+            <h2 id="titulo-faixas" class="disco-titulo">
+                <img src="~/imgs/cd-icon.svg" alt="" width="22" height="22">
+                Faixas
+            </h2>
+            <div class="filtro-faixas" hidden>
+                <label class="somente-leitor" for="filtro-faixas">Filtrar faixas pelo título</label>
+                <img src="~/imgs/search-icon.svg" alt="" width="16" height="16">
+                <input class="campo" id="filtro-faixas" type="search" placeholder="Filtrar faixas"
+                       aria-controls="faixas">
+            </div>
+        </div>
+        
+        <p class="somente-leitor" role="status" data-filtro-status></p>
+        <p class="texto-suave" data-filtro-vazio hidden>Nenhuma faixa encontrada.</p>
+        <ol id="faixas" class="faixas lista-limpa" role="list">
+            @foreach (var faixa in Model.Faixas.OrderBy(f => f.Posicao))
+            {
+                <li class="faixa">
+                    <span class="faixa-numero" aria-hidden="true">@(faixa.Posicao).</span>
+                    <a asp-action="Index" asp-controller="Musica" asp-route-id="@faixa.IdMusica">
+                        @faixa.NomeMusica
+                    </a>
+                    <button class="botao-adicionar-musica botao botao--contorno botao--icone" type="button"
+                            aria-label="Adicionar música à playlist" data-popup="popup-playlist"
+                            data-id-musica="@faixa.IdMusica" data-nome-musica="@faixa.NomeMusica">
+                        <img src="~/imgs/add-icon.svg" alt="" width="18" height="18">
+                    </button>
+                </li>
+            }
+        </ol>
+
+        <dialog id="popup-playlist" aria-labelledby="titulo-popup-playlist"
+                data-url="@Url.Action("AdicionarMusica", "Playlists")">
+            <h3 id="titulo-popup-playlist">Adicionar à playlist</h3>
+            <p class="texto-suave" data-popup-musica></p>
+
+            @if (Model.Playlists.Count == 0)
+            {
+                <p>Você ainda não tem playlists.</p>
+            }
+            else
+            {
+                <ul class="lista-limpa">
+                    @foreach (var playlist in Model.Playlists)
+                    {
+                        <li>
+                            <button class="botao botao--contorno" type="button"
+                                    data-id-playlist="@playlist.IdPlaylist">
+                                @playlist.Nome
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <p role="status" data-popup-status></p>
+            <button id="btnFechar" class="botao-fechar-musica" type="button">Fechar</button>
+        </dialog>
+    </section>
+</main>
