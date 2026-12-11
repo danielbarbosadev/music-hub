@@ -13,6 +13,8 @@ public partial class Playlist
 
     public string? Descricao { get; set; }
 
+    public string? CaminhoFoto { get; set; }
+
     public bool ExcluirPlaylist { get; set; }
 
     public DateTime DataCriacao { get; set; }
