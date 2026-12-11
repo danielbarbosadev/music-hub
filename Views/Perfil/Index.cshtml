@@ -2,13 +2,13 @@
 
 @{
     ViewData["Title"] = Model.MeuPerfil
-    ? "Meu Perfil"
-    : $"Perfil de {Model.Usuario.Nome}";
+        ? "Meu Perfil"
+        : $"Perfil de {Model.Usuario.Nome}";
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/perfil.css">
     <link rel="stylesheet" href="~/css/global.css">
+    <link rel="stylesheet" href="~/css/perfil.css">
 }
 
 <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
@@ -22,8 +22,13 @@
 
     <section class="ficha ficha--pessoa painel" aria-labelledby="perfil">
 
-        <img src="@(string.IsNullOrEmpty(Model.Usuario.CaminhoFoto) ? "/imgs/user.png" : Model.Usuario.CaminhoFoto)"
-             alt="Foto de perfil" class="avatar ficha-capa" width="150" height="150">
+        <img src="@(string.IsNullOrEmpty(Model.Usuario.CaminhoFoto)
+                  ? "/imgs/user.png"
+                  : Model.Usuario.CaminhoFoto)"
+             alt="Foto de perfil"
+             class="avatar ficha-capa"
+             width="150"
+             height="150">
 
         <div class="ficha-info">
 
@@ -38,51 +43,48 @@
                 <li>@Model.Playlists.Count playlists</li>
             </ul>
 
-            <div class="ficha-acoes">
-                @if (Model.MeuPerfil)
-                {
-                    <a asp-action="Editar" asp-controller="Perfil" title="Editar perfil">
-                        <img src="~/imgs/icone-editar.svg" alt="Editar perfil">
-                    </a>
-                }
-            </a>
-        </div>
-    </div>
-
-
-</section>
-
-<!-- Playlists -->
-<section class="bloco" id="minhas-playlists">
-    @if (Model.MeuPerfil)
-    {
-        <h2 class="secao-cabecalho">
-            Minhas playlists
-            <a asp-controller="Perfil" asp-action="CriarPlaylist" class="link-criar-playlist">
-                Criar playlist
-            </a>
-        </h2>
-        <div class="grade-cartoes">
-            @foreach (var playlist in Model.Playlists)
+            @if (Model.MeuPerfil)
             {
-                <article class="cartao-midia">
+                <div class="ficha-acoes">
 
-                    <h3>@playlist.Nome</h3>
+                    <a asp-action="Editar"
+                       asp-controller="Perfil"
+                       title="Editar perfil">
 
-                    <p>@playlist.Descricao</p>
+                        <img src="~/imgs/icone-editar.svg"
+                             alt="Editar perfil">
 
-                    <a asp-controller="Playlists" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">Ver playlist</a>
+                    </a>
 
-                </article>
+                </div>
             }
-        </div>
-    }
-    else
-    {
-        <div class="titulo-playlists">
-            <h2>Playlists disponíveis</h2>
+
         </div>
 
+    </section>
+
+    <section class="bloco" id="minhas-playlists">
+
+        <div class="secao-cabecalho">
+
+            <h2>
+                @(Model.MeuPerfil
+                    ? "Minhas playlists"
+                    : "Playlists disponíveis")
+            </h2>
+
+            @if (Model.MeuPerfil)
+            {
+                <a asp-controller="Perfil"
+                   asp-action="CriarPlaylist"
+                   class="link-criar-playlist">
+
+                    Criar playlist
+
+                </a>
+            }
+
+        </div>
 
         @if (Model.Playlists.Any())
         {
@@ -90,23 +92,37 @@
 
                 @foreach (var playlist in Model.Playlists)
                 {
-                    <article class="cartao-midia">
+                    <a asp-controller="Playlists"
+                       asp-action="Detalhes"
+                       asp-route-id="@playlist.IdPlaylist"
+                       class="cartao-midia">
 
-                        <h3>@playlist.Nome</h3>
+                        <img src="@(string.IsNullOrEmpty(playlist.CaminhoFoto)
+                                  ? Url.Content("~/imgs/Vector-1.svg")
+                                  : Url.Content(playlist.CaminhoFoto))"
+                             alt="Capa da playlist @playlist.Nome"
+                             class="capa-playlist">
 
-                        <p>@playlist.Descricao</p>
+                        <div class="info-playlist">
 
-                        <a href="/Playlist/Detalhes/@playlist.IdPlaylist">Ver playlist</a>
+                            <h3>@playlist.Nome</h3>
 
-                    </article>
+                            <p>@playlist.Descricao</p>
+
+                        </div>
+
+                    </a>
                 }
 
             </div>
         }
         else
         {
-            <p>Não existem playlists disponíveis.</p>
+            <p class="texto-suave">
+                Não existem playlists disponíveis.
+            </p>
         }
-    }
-</section>
+
+    </section>
+
 </main>
