@@ -33,8 +33,6 @@ namespace music_hub.Controllers
             if (!int.TryParse(idUsuarioLogado, out int idLogado))
                 return Unauthorized();
 
-            // Se não receber ID, mostra o próprio perfil.
-            // Se receber, mostra o perfil correspondente.
             int idPerfil = id ?? idLogado;
 
             var usuario = await _context.Usuario
@@ -50,11 +48,9 @@ namespace music_hub.Controllers
             {
                 Usuario = usuario,
 
-                // Compara o perfil acessado com quem está conectado.
                 MeuPerfil = idPerfil == idLogado
             };
 
-            // Carrega as playlists do usuário visualizado.
             if (usuario.TipoUsuario == "Ouvinte")
             {
                 perfil.Playlists = await _context.Playlist
