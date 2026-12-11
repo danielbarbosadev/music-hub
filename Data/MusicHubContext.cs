@@ -18,6 +18,8 @@ public partial class MusicHubContext : DbContext
 
     public virtual DbSet<Artista> Artista { get; set; }
 
+    public virtual DbSet<Categoria> Categoria { get; set; }
+
     public virtual DbSet<Musica> Musica { get; set; }
 
     public virtual DbSet<MusicaPlaylist> MusicaPlaylist { get; set; }
@@ -38,11 +40,11 @@ public partial class MusicHubContext : DbContext
     {
         modelBuilder.Entity<Admin>(entity =>
         {
-            entity.HasKey(e => e.IdAdministrador).HasName("PK__ADMIN__2B3E34A8AC02BC9D");
+            entity.HasKey(e => e.IdAdministrador).HasName("PK__ADMIN__2B3E34A83A87D028");
 
             entity.ToTable("ADMIN");
 
-            entity.HasIndex(e => e.Nif, "UQ__ADMIN__C7DEC33081BFDE38").IsUnique();
+            entity.HasIndex(e => e.Nif, "UQ__ADMIN__C7DEC330496510E2").IsUnique();
 
             entity.Property(e => e.IdAdministrador).ValueGeneratedNever();
             entity.Property(e => e.Nif)
@@ -63,11 +65,11 @@ public partial class MusicHubContext : DbContext
 
         modelBuilder.Entity<Album>(entity =>
         {
-            entity.HasKey(e => e.IdAlbum).HasName("PK__ALBUM__BF9C2A221BD6D96B");
+            entity.HasKey(e => e.IdAlbum).HasName("PK__ALBUM__BF9C2A229FD32EA8");
 
             entity.ToTable("ALBUM");
 
-            entity.HasIndex(e => new { e.IdAlbum, e.IdArtista }, "UQ__ALBUM__FF3EEBB16821E7F3").IsUnique();
+            entity.HasIndex(e => new { e.IdAlbum, e.IdArtista }, "UQ__ALBUM__FF3EEBB1A4D83B42").IsUnique();
 
             entity.Property(e => e.CaminhoFoto)
                 .HasMaxLength(255)
@@ -80,16 +82,21 @@ public partial class MusicHubContext : DbContext
             entity.HasOne(d => d.IdArtistaNavigation).WithMany(p => p.Album)
                 .HasForeignKey(d => d.IdArtista)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__ALBUM__IdArtista__628FA481");
+                .HasConstraintName("FK__ALBUM__IdArtista__656C112C");
+
+            entity.HasOne(d => d.IdCategoriaNavigation).WithMany(p => p.Album)
+                .HasForeignKey(d => d.IdCategoria)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__ALBUM__IdCategor__66603565");
         });
 
         modelBuilder.Entity<Artista>(entity =>
         {
-            entity.HasKey(e => e.IdArtista).HasName("PK__ARTISTA__0A2C19254ABC0708");
+            entity.HasKey(e => e.IdArtista).HasName("PK__ARTISTA__0A2C1925BAD731EC");
 
             entity.ToTable("ARTISTA");
 
-            entity.HasIndex(e => e.Nome, "UQ__ARTISTA__7D8FE3B2A944123F").IsUnique();
+            entity.HasIndex(e => e.Nome, "UQ__ARTISTA__7D8FE3B29B3A728B").IsUnique();
 
             entity.Property(e => e.CaminhoFoto)
                 .HasMaxLength(255)
@@ -99,9 +106,20 @@ public partial class MusicHubContext : DbContext
                 .IsUnicode(false);
         });
 
+        modelBuilder.Entity<Categoria>(entity =>
+        {
+            entity.HasKey(e => e.IdCategoria).HasName("PK__CATEGORI__A3C02A104A8AC5D9");
+
+            entity.ToTable("CATEGORIA");
+
+            entity.HasIndex(e => e.Nome, "UQ__CATEGORI__7D8FE3B2267A3131").IsUnique();
+
+            entity.Property(e => e.Nome).HasMaxLength(50);
+        });
+
         modelBuilder.Entity<Musica>(entity =>
         {
-            entity.HasKey(e => e.IdMusica).HasName("PK__MUSICA__F026ACA756138DF7");
+            entity.HasKey(e => e.IdMusica).HasName("PK__MUSICA__F026ACA77757386D");
 
             entity.ToTable("MUSICA");
 
@@ -119,34 +137,39 @@ public partial class MusicHubContext : DbContext
             entity.HasOne(d => d.IdArtistaNavigation).WithMany(p => p.Musica)
                 .HasForeignKey(d => d.IdArtista)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__MUSICA__IdArtist__656C112C");
+                .HasConstraintName("FK__MUSICA__IdArtist__693CA210");
+
+            entity.HasOne(d => d.IdCategoriaNavigation).WithMany(p => p.Musica)
+                .HasForeignKey(d => d.IdCategoria)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__MUSICA__IdCatego__6A30C649");
 
             entity.HasOne(d => d.Album).WithMany(p => p.Musica)
                 .HasPrincipalKey(p => new { p.IdAlbum, p.IdArtista })
                 .HasForeignKey(d => new { d.IdAlbum, d.IdArtista })
-                .HasConstraintName("FK__MUSICA__66603565");
+                .HasConstraintName("FK__MUSICA__6B24EA82");
         });
 
         modelBuilder.Entity<MusicaPlaylist>(entity =>
         {
-            entity.HasKey(e => new { e.IdMusica, e.IdPlaylist }).HasName("PK__MUSICA_P__570C6384E52DB6DB");
+            entity.HasKey(e => new { e.IdMusica, e.IdPlaylist }).HasName("PK__MUSICA_P__570C6384BC077E78");
 
             entity.ToTable("MUSICA_PLAYLIST");
 
             entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.MusicaPlaylist)
                 .HasForeignKey(d => d.IdMusica)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__MUSICA_PL__IdMus__6D0D32F4");
+                .HasConstraintName("FK__MUSICA_PL__IdMus__72C60C4A");
 
             entity.HasOne(d => d.IdPlaylistNavigation).WithMany(p => p.MusicaPlaylist)
                 .HasForeignKey(d => d.IdPlaylist)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__MUSICA_PL__IdPla__6E01572D");
+                .HasConstraintName("FK__MUSICA_PL__IdPla__73BA3083");
         });
 
         modelBuilder.Entity<Ouvinte>(entity =>
         {
-            entity.HasKey(e => e.IdOuvinte).HasName("PK__OUVINTE__FD677C5E3D22B0DA");
+            entity.HasKey(e => e.IdOuvinte).HasName("PK__OUVINTE__FD677C5E9F2F5D7D");
 
             entity.ToTable("OUVINTE");
 
@@ -174,14 +197,14 @@ public partial class MusicHubContext : DbContext
                     r => r.HasOne<Album>().WithMany()
                         .HasForeignKey("IdAlbum")
                         .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK__FAVORITO___IdAlb__76969D2E"),
+                        .HasConstraintName("FK__FAVORITO___IdAlb__7D439ABD"),
                     l => l.HasOne<Ouvinte>().WithMany()
                         .HasForeignKey("IdOuvinte")
                         .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK__FAVORITO___IdOuv__75A278F5"),
+                        .HasConstraintName("FK__FAVORITO___IdOuv__7C4F7684"),
                     j =>
                     {
-                        j.HasKey("IdOuvinte", "IdAlbum").HasName("PK__FAVORITO__C69EBEFCA872FF9C");
+                        j.HasKey("IdOuvinte", "IdAlbum").HasName("PK__FAVORITO__C69EBEFCBB7A1B0F");
                         j.ToTable("FAVORITO_ALBUM");
                     });
 
@@ -191,24 +214,27 @@ public partial class MusicHubContext : DbContext
                     r => r.HasOne<Musica>().WithMany()
                         .HasForeignKey("IdMusica")
                         .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK__FAVORITO___IdMus__7A672E12"),
+                        .HasConstraintName("FK__FAVORITO___IdMus__01142BA1"),
                     l => l.HasOne<Ouvinte>().WithMany()
                         .HasForeignKey("IdOuvinte")
                         .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("FK__FAVORITO___IdOuv__797309D9"),
+                        .HasConstraintName("FK__FAVORITO___IdOuv__00200768"),
                     j =>
                     {
-                        j.HasKey("IdOuvinte", "IdMusica").HasName("PK__FAVORITO__92651694BFBB7165");
+                        j.HasKey("IdOuvinte", "IdMusica").HasName("PK__FAVORITO__9265169436290839");
                         j.ToTable("FAVORITO_MUSICA");
                     });
         });
 
         modelBuilder.Entity<Playlist>(entity =>
         {
-            entity.HasKey(e => e.IdPlaylist).HasName("PK__PLAYLIST__72ACF23B3356A915");
+            entity.HasKey(e => e.IdPlaylist).HasName("PK__PLAYLIST__72ACF23B3781CF64");
 
             entity.ToTable("PLAYLIST");
 
+            entity.Property(e => e.CaminhoFoto)
+                .HasMaxLength(255)
+                .IsUnicode(false);
             entity.Property(e => e.DataCriacao)
                 .HasDefaultValueSql("(getutcdate())")
                 .HasColumnType("datetime");
@@ -218,11 +244,16 @@ public partial class MusicHubContext : DbContext
             entity.Property(e => e.Nome)
                 .HasMaxLength(20)
                 .IsUnicode(false);
+
+            entity.HasOne(d => d.IdOuvinteNavigation).WithMany(p => p.Playlist)
+                .HasForeignKey(d => d.IdOuvinte)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__PLAYLIST__IdOuvi__6E01572D");
         });
 
         modelBuilder.Entity<Seguidor>(entity =>
         {
-            entity.HasKey(e => new { e.IdOuvinte, e.IdArtista }).HasName("PK__SEGUIDOR__BDC5BDCC2F2460CB");
+            entity.HasKey(e => new { e.IdOuvinte, e.IdArtista }).HasName("PK__SEGUIDOR__BDC5BDCC19E0E15C");
 
             entity.ToTable("SEGUIDOR");
 
@@ -231,23 +262,23 @@ public partial class MusicHubContext : DbContext
             entity.HasOne(d => d.IdArtistaNavigation).WithMany(p => p.Seguidor)
                 .HasForeignKey(d => d.IdArtista)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__SEGUIDOR__IdArti__71D1E811");
+                .HasConstraintName("FK__SEGUIDOR__IdArti__787EE5A0");
 
             entity.HasOne(d => d.IdOuvinteNavigation).WithMany(p => p.Seguidor)
                 .HasForeignKey(d => d.IdOuvinte)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__SEGUIDOR__IdOuvi__70DDC3D8");
+                .HasConstraintName("FK__SEGUIDOR__IdOuvi__778AC167");
         });
 
         modelBuilder.Entity<Usuario>(entity =>
         {
-            entity.HasKey(e => e.IdUsuario).HasName("PK__USUARIO__5B65BF97AD78E7AC");
+            entity.HasKey(e => e.IdUsuario).HasName("PK__USUARIO__5B65BF975F213C00");
 
             entity.ToTable("USUARIO");
 
-            entity.HasIndex(e => e.Email, "UQ__USUARIO__A9D1053400DE5501").IsUnique();
+            entity.HasIndex(e => e.Email, "UQ__USUARIO__A9D105347BD3F432").IsUnique();
 
-            entity.HasIndex(e => new { e.IdUsuario, e.TipoUsuario }, "UQ__USUARIO__FE4AC1AC5D51178F").IsUnique();
+            entity.HasIndex(e => new { e.IdUsuario, e.TipoUsuario }, "UQ__USUARIO__FE4AC1AC5B0D8947").IsUnique();
 
             entity.Property(e => e.CaminhoFoto)
                 .HasMaxLength(255)
@@ -294,6 +325,9 @@ public partial class MusicHubContext : DbContext
                 .HasNoKey()
                 .ToView("vw_PlaylistComQuantidade");
 
+            entity.Property(e => e.CaminhoFoto)
+                .HasMaxLength(255)
+                .IsUnicode(false);
             entity.Property(e => e.DataCriacao).HasColumnType("datetime");
             entity.Property(e => e.Descricao)
                 .HasMaxLength(255)
