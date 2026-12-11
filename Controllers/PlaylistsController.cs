@@ -59,17 +59,18 @@ namespace music_hub.Controllers
                 })
                 .ToListAsync();
 
-            var nomePlaylist = await _context.Playlist
+            var playlistInfo = await _context.Playlist
                 .Where(p => p.IdPlaylist == id && !p.ExcluirPlaylist)
-                .Select(p => p.Nome)
+                .Select(p => new { p.Nome, NomeUsuario = p.IdOuvinteNavigation.Usuario.Nome })
                 .FirstOrDefaultAsync();
 
-            if (nomePlaylist is null)
+            if (playlistInfo is null)
                 return NotFound();
-            
+
             return View(new PlaylistDetalhesViewModel
             {
-                NomePlaylist = nomePlaylist,
+                NomePlaylist = playlistInfo.Nome,
+                NomeUsuario = playlistInfo.NomeUsuario,
                 Faixas = faixas,
                 Playlists = playlists
             });
