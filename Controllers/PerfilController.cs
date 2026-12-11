@@ -552,21 +552,18 @@ namespace music_hub.Controllers
         }
 
 
+
         [HttpGet]
         public async Task<IActionResult> CriarPlaylist()
         {
-            var idUsuario = User.FindFirstValue(
-                ClaimTypes.NameIdentifier
-            );
+            var idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(idUsuario, out int id))
                 return Unauthorized();
 
             var usuario = await _context.Usuario
                 .FirstOrDefaultAsync(u =>
-                    u.IdUsuario == id &&
-                    !u.Excluido
-                );
+                    u.IdUsuario == id && !u.Excluido);
 
             if (usuario == null)
                 return NotFound();
@@ -574,11 +571,15 @@ namespace music_hub.Controllers
             if (usuario.TipoUsuario != "Ouvinte")
                 return Forbid();
 
+            var ouvinte = await _context.Ouvinte
+                .FirstOrDefaultAsync(o => o.IdOuvinte == id);
+
+            if (ouvinte == null)
+                return NotFound("Ouvinte não encontrado.");
+
             return View("~/Views/Playlists/Criar.cshtml",
                 new CriarPlaylistViewModel());
         }
-
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -589,8 +590,9 @@ namespace music_hub.Controllers
             if (!int.TryParse(idUsuario, out int id))
                 return Unauthorized();
 
-            var usuario = await _context.Usuario.FirstOrDefaultAsync(u =>
-                u.IdUsuario == id && !u.Excluido);
+            var usuario = await _context.Usuario
+                .FirstOrDefaultAsync(u =>
+                    u.IdUsuario == id && !u.Excluido);
 
             if (usuario == null)
                 return NotFound();
@@ -598,35 +600,45 @@ namespace music_hub.Controllers
             if (usuario.TipoUsuario != "Ouvinte")
                 return Forbid();
 
+            var ouvinte = await _context.Ouvinte
+                .FirstOrDefaultAsync(o => o.IdOuvinte == id);
+
+            if (ouvinte == null)
+                return NotFound("Ouvinte não encontrado.");
+
             model.Nome = model.Nome?.Trim();
             model.Descricao = model.Descricao?.Trim();
 
             if (!ModelState.IsValid)
                 return View("~/Views/Playlists/Criar.cshtml", model);
 
-            // Gera um nome padrão caso o campo esteja vazio.
             if (string.IsNullOrWhiteSpace(model.Nome))
             {
-                var quantidade = await _context.Playlist.CountAsync(p =>
-                    !p.ExcluirPlaylist);
+                var quantidade = await _context.Playlist
+                    .CountAsync(p =>
+                        p.IdOuvinte == ouvinte.IdOuvinte &&
+                        !p.ExcluirPlaylist);
 
                 model.Nome = $"Playlist {quantidade + 1}";
             }
 
             var playlist = new Playlist
             {
+                IdOuvinte = id,
                 Nome = model.Nome,
                 Descricao = model.Descricao,
                 ExcluirPlaylist = false
             };
 
             _context.Playlist.Add(playlist);
+
             await _context.SaveChangesAsync();
 
             TempData["Mensagem"] = "Playlist criada com sucesso!";
 
             return RedirectToAction(nameof(Index));
         }
+
 
 
 

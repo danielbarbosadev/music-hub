@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
@@ -17,18 +16,12 @@ namespace music_hub.Controllers
             _context = context;
         }
 
-        // EXIBIR PÁGINA INICIAL
-
         [HttpGet]
         public IActionResult Index()
         {
             return View();
         }
 
-
-        // CADASTRAR MÚSICA
-
-        //[Authorize(Roles = "Administrador")]
         [HttpGet]
         public async Task<IActionResult> Cadastrar()
         {
@@ -37,16 +30,11 @@ namespace music_hub.Controllers
             return View();
         }
 
-
-        // [Authorize(Roles = "Administrador")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cadastrar(Musica musica)
         {
-
             ModelState.Remove(nameof(musica.IdArtistaNavigation));
-
-            // Validar nome da música
 
             if (string.IsNullOrWhiteSpace(musica.NomeMusica))
             {
@@ -55,8 +43,6 @@ namespace music_hub.Controllers
                     "Informe o nome da música.");
             }
 
-            // Validar caminho da foto
-
             if (string.IsNullOrWhiteSpace(musica.CaminhoFoto))
             {
                 ModelState.AddModelError(
@@ -64,16 +50,12 @@ namespace music_hub.Controllers
                     "Informe o caminho da foto.");
             }
 
-            // Validar data de lançamento
-
             if (musica.DataLancamento == default)
             {
                 ModelState.AddModelError(
                     nameof(musica.DataLancamento),
                     "Informe a data de lançamento.");
             }
-
-            // Validar link do Spotify
 
             if (string.IsNullOrWhiteSpace(musica.CaminhoAudio))
             {
@@ -93,8 +75,6 @@ namespace music_hub.Controllers
                     "Informe um link válido do Spotify.");
             }
 
-            // Verificar se o artista existe
-
             bool artistaExiste = await _context.Artista
                 .AnyAsync(a => a.IdArtista == musica.IdArtista);
 
@@ -105,13 +85,12 @@ namespace music_hub.Controllers
                     "Selecione um artista válido.");
             }
 
-            // Verificar se o álbum pertence ao artista
-
             if (musica.IdAlbum.HasValue)
             {
-                bool albumValido = await _context.Album.AnyAsync(a =>
-                    a.IdAlbum == musica.IdAlbum &&
-                    a.IdArtista == musica.IdArtista);
+                bool albumValido = await _context.Album
+                    .AnyAsync(a =>
+                        a.IdAlbum == musica.IdAlbum &&
+                        a.IdArtista == musica.IdArtista);
 
                 if (!albumValido)
                 {
@@ -120,8 +99,6 @@ namespace music_hub.Controllers
                         "O álbum selecionado não pertence ao artista escolhido.");
                 }
             }
-
-            // Verificar se existem erros
 
             if (!ModelState.IsValid)
             {
@@ -132,22 +109,15 @@ namespace music_hub.Controllers
                 return View(musica);
             }
 
-            // Salvar música no banco
-
             _context.Musica.Add(musica);
 
             await _context.SaveChangesAsync();
 
-            TempData["Mensagem"] =
-                "Música cadastrada com sucesso!";
+            TempData["Mensagem"] = "Música cadastrada com sucesso!";
 
             return RedirectToAction(nameof(Excluir));
         }
 
-
-        // EXIBIR MÚSICAS PARA EXCLUSÃO
-
-        //[Authorize(Roles = "Administrador")]
         [HttpGet]
         public async Task<IActionResult> Excluir()
         {
@@ -160,19 +130,12 @@ namespace music_hub.Controllers
             return View(musicas);
         }
 
-
-        // EXCLUIR MÚSICA
-
-
-        // EXCLUIR MÚSICA
-
         [HttpPost]
         [ValidateAntiForgeryToken]
-        //[Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Excluir(int id)
         {
             var musica = await _context.Musica
-                .Include(m => m.IdPlaylist)
+                .Include(m => m.MusicaPlaylist)
                 .Include(m => m.IdOuvinte)
                 .FirstOrDefaultAsync(m => m.IdMusica == id);
 
@@ -181,13 +144,10 @@ namespace music_hub.Controllers
                 return NotFound();
             }
 
-            // Remover vínculos com playlists
-            musica.IdPlaylist.Clear();
+            _context.MusicaPlaylist.RemoveRange(musica.MusicaPlaylist);
 
-            // Remover vínculos com favoritos
             musica.IdOuvinte.Clear();
 
-            // Remover música
             _context.Musica.Remove(musica);
 
             await _context.SaveChangesAsync();
@@ -196,9 +156,6 @@ namespace music_hub.Controllers
 
             return RedirectToAction(nameof(Excluir));
         }
-
-
-        // CARREGAR ARTISTAS E ÁLBUNS NOS SELECTS
 
         private async Task CarregarListasAsync(
             int? artistaSelecionado = null,
