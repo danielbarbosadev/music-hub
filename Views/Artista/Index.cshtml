@@ -1,9 +1,16 @@
-
 @model Artista
 
 @{
     ViewData["Title"] = Model.Nome;
     ViewData["BodyClass"] = "home-page";
+
+    var musicasOrdenadas = Model.Musica
+        .OrderBy(m => m.NomeMusica)
+        .ToList();
+
+    var albunsOrdenados = Model.Album
+        .OrderBy(a => a.NomeAlbum)
+        .ToList();
 }
 
 @section Styles {
@@ -13,14 +20,12 @@
 
 <main id="conteudo" class="pagina container pilha-secoes" tabindex="-1">
 
+    <!-- INFORMAÇÕES DO ARTISTA -->
     <section class="ficha ficha--pessoa painel" aria-labelledby="titulo-artista">
 
         <img src="@(string.IsNullOrWhiteSpace(Model.CaminhoFoto)
-            ? Url.Content("~/imgs/icone-musichub-preta.svg")
-            : Url.Content(Model.CaminhoFoto))"
-             alt="Foto de @Model.Nome"
-             class="capa ficha-capa"
-             width="208"
+             ? Url.Content("~/imgs/icone-musichub-preta.svg")
+             : Url.Content(Model.CaminhoFoto))" alt="Foto de @Model.Nome" class="capa ficha-capa" width="208"
              height="208">
 
         <div class="ficha-info">
@@ -40,33 +45,34 @@
 
     </section>
 
+    <!-- MÚSICAS DO ARTISTA -->
     <section class="bloco" aria-labelledby="titulo-musicas">
 
         <div class="secao-cabecalho">
 
             <h2 id="titulo-musicas" class="disco-titulo">
                 <img src="~/imgs/cd-icon.svg" alt="" width="22" height="22">
+
                 Músicas
             </h2>
 
         </div>
 
-        @if (Model.Musica.Any())
+        @if (musicasOrdenadas.Any())
         {
-            <ol class="faixas lista-limpa" role="list">
+            <ol id="lista-musicas-artista" class="faixas lista-limpa" role="list">
 
-                @foreach (var musica in Model.Musica.OrderBy(m => m.NomeMusica))
+                @for (int i = 0; i < musicasOrdenadas.Count; i++)
                 {
-                    <li class="faixa">
+                    var musica = musicasOrdenadas[i];
+
+                    <li class="faixa" data-musica-extra="@(i >= 5 ? "true" : "false")" hidden="@(i >= 5 ? "hidden" : null)">
 
                         <span class="faixa-numero">
-                            @(Model.Musica.OrderBy(m => m.NomeMusica)
-                                .ToList().IndexOf(musica) + 1).
+                            @(i + 1).
                         </span>
 
-                        <a asp-controller="Musica"
-                           asp-action="Index"
-                           asp-route-id="@musica.IdMusica">
+                        <a asp-controller="Musica" asp-action="Index" asp-route-id="@musica.IdMusica">
 
                             @musica.NomeMusica
 
@@ -76,6 +82,20 @@
                 }
 
             </ol>
+
+            @if (musicasOrdenadas.Count > 5)
+            {
+                <div class="acoes-lista-musicas">
+
+                    <button type="button" id="botao-ver-mais-musicas" class="botao botao--contorno" aria-expanded="false"
+                            aria-controls="lista-musicas-artista">
+
+                        Ver mais
+
+                    </button>
+
+                </div>
+            }
         }
         else
         {
@@ -86,6 +106,8 @@
 
     </section>
 
+
+    <!-- ÁLBUNS DO ARTISTA -->
     <section class="bloco" aria-labelledby="titulo-albuns">
 
         <div class="secao-cabecalho">
@@ -96,26 +118,36 @@
 
         </div>
 
-        @if (Model.Album.Any())
+        @if (albunsOrdenados.Any())
         {
-            <ol class="faixas lista-limpa" role="list">
+            <div class="grade-cartoes">
 
-                @foreach (var album in Model.Album.OrderBy(a => a.NomeAlbum))
+                @foreach (var album in albunsOrdenados)
                 {
-                    <li class="faixa">
+                    <article class="cartao-midia">
 
-                        <a asp-controller="Album"
-                           asp-action="Detalhes"
-                           asp-route-id="@album.IdAlbum">
+                        <a asp-controller="Album" asp-action="Detalhes" asp-route-id="@album.IdAlbum">
 
-                            @album.NomeAlbum
+                            <img src="@(string.IsNullOrWhiteSpace(album.CaminhoFoto)
+                                 ? Url.Content("~/imgs/album-cover.jpg")
+                                 : Url.Content(album.CaminhoFoto))" alt="Capa do álbum @album.NomeAlbum" class="capa"
+                                 width="240" height="240" loading="lazy" decoding="async">
+
+                            <h3>
+                                @album.NomeAlbum
+                            </h3>
 
                         </a>
 
-                    </li>
+                        @if (album.DataLancamento is DateTime data)
+                        {
+                            <p>@data.Year</p>
+                        }
+
+                    </article>
                 }
 
-            </ol>
+            </div>
         }
         else
         {
@@ -127,3 +159,7 @@
     </section>
 
 </main>
+
+@section Scripts {
+    <script src="~/js/artista.js" asp-append-version="true"></script>
+}

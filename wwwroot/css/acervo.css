@@ -193,3 +193,9 @@
         grid-row: span 2;
     }
 }
+
+.acoes-lista-musicas {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--espaco-3);
+}

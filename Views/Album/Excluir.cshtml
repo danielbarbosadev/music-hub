@@ -5,6 +5,10 @@
     ViewData["Title"] = "Gerenciar Álbuns";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/popup-excluir-playlist.css" asp-append-version="true">
+}
+
 <main class="gerenciar-musica">
 
     <h1>Gerenciar álbuns</h1>
@@ -25,7 +29,9 @@
         </div>
     }
 
-    <a asp-action="Cadastrar" class="btn-gerenciar">Adicionar novo álbum</a>
+    <a asp-action="Cadastrar" class="btn-gerenciar">
+        Adicionar novo álbum
+    </a>
 
     @if (!Model.Any())
     {
@@ -34,6 +40,7 @@
     else
     {
         <table class="tabela-musicas">
+
             <thead>
                 <tr>
                     <th>Capa</th>
@@ -47,9 +54,11 @@
             </thead>
 
             <tbody>
+
                 @foreach (var album in Model)
                 {
                     <tr>
+
                         <td>
                             <img src="@album.CaminhoFoto" alt="Capa de @album.NomeAlbum" class="foto-musica" />
                         </td>
@@ -60,24 +69,85 @@
 
                         <td>@album.IdCategoriaNavigation?.Nome</td>
 
-                        <td>@(album.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")</td>
+                        <td>
+                            @(album.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")
+                        </td>
 
                         <td>@album.Musica.Count</td>
 
                         <td>
-                            <form asp-action="Excluir" method="post"
-                                  onsubmit="return confirm('Excluir este álbum? As músicas dele ficarão sem álbum.');">
-                                @Html.AntiForgeryToken()
 
-                                <input type="hidden" name="id" value="@album.IdAlbum" />
+                            <form onsubmit="return false;">
 
-                                <button type="submit">Excluir</button>
+                                <button type="button" class="abrir-popup-excluir-registro" data-id="@album.IdAlbum"
+                                        data-nome="@album.NomeAlbum">
+
+                                    Excluir
+
+                                </button>
+
                             </form>
+
                         </td>
+
                     </tr>
                 }
+
             </tbody>
+
         </table>
     }
 
+    <!-- POPUP DE CONFIRMAÇÃO -->
+    <dialog id="popup-excluir-playlist" class="popup-excluir-playlist" aria-labelledby="titulo-popup-excluir">
+
+        <div class="popup-excluir-conteudo">
+
+            <div class="icone-popup-excluir">
+
+                <img src="~/imgs/lixeira-icon.svg" alt="" width="28" height="28">
+
+            </div>
+
+            <h2 id="titulo-popup-excluir">
+                Excluir álbum?
+            </h2>
+
+            <p>
+                Tem certeza de que deseja excluir o álbum
+                <strong id="nome-registro-exclusao"></strong>?
+            </p>
+
+            <p class="aviso-excluir">
+                As músicas deste álbum ficarão sem álbum.
+            </p>
+
+            <form asp-action="Excluir" method="post" class="acoes-popup-excluir">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" id="id-registro-exclusao">
+
+                <button type="button" id="cancelar-exclusao" class="botao-cancelar-exclusao" autofocus>
+
+                    Cancelar
+
+                </button>
+
+                <button type="submit" class="botao-confirmar-exclusao">
+
+                    Confirmar
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
 </main>
+
+@section Scripts {
+    <script src="~/js/excluirRegistro.js" asp-append-version="true"></script>
+}

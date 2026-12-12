@@ -1,4 +1,5 @@
-#popup-excluir-playlist {
+#popup-excluir-playlist,
+#popup-excluir-registro {
     position: fixed;
     inset: 0;
     margin: auto;
@@ -20,7 +21,8 @@
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-#popup-excluir-playlist::backdrop {
+#popup-excluir-playlist::backdrop,
+#popup-excluir-registro::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
 }
 
@@ -132,7 +134,8 @@
 
 @media (max-width: 480px) {
 
-    #popup-excluir-playlist {
+    #popup-excluir-playlist,
+    #popup-excluir-registro {
         padding: var(--espaco-5);
     }
 

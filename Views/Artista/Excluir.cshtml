@@ -5,57 +5,113 @@
     ViewData["Title"] = "Gerenciar Artistas";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/popup-excluir-playlist.css" asp-append-version="true">
+}
 
-    <main class="gerenciar-musica">
+<main class="gerenciar-musica">
 
-        <h1>Gerenciar artistas</h1>
+    <h1>Gerenciar artistas</h1>
 
-        <p>Visualize e exclua os artistas cadastrados no MusicHub.</p>
+    <p>Visualize e exclua os artistas cadastrados no MusicHub.</p>
 
-        @if (TempData["Mensagem"] != null)
+    @if (TempData["Mensagem"] != null)
+    {
+        <div class="mensagem-sucesso">
+            @TempData["Mensagem"]
+        </div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="mensagem-erro">
+            @TempData["Erro"]
+        </div>
+    }
+
+    <a asp-action="Cadastrar" class="btn-gerenciar">
+        Adicionar novo artista
+    </a>
+
+    <div class="lista-artistas">
+
+        @foreach (var artista in Model)
         {
-            <div class="mensagem-sucesso">
-                @TempData["Mensagem"]
+            <div class="campo-formulario">
+
+                @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+                {
+                    <img src="@artista.CaminhoFoto" alt="Foto de @artista.Nome" class="foto-artista" />
+                }
+
+                <label>@artista.Nome</label>
+
+                <form onsubmit="return false;">
+
+                    <button type="button" class="abrir-popup-excluir-registro" data-id="@artista.IdArtista"
+                            data-nome="@artista.Nome">
+
+                        Excluir
+
+                    </button>
+
+                </form>
+
             </div>
         }
 
-        @if (TempData["Erro"] != null)
-        {
-            <div class="mensagem-erro">
-                @TempData["Erro"]
+    </div>
+
+    <!-- POPUP DE CONFIRMAÇÃO -->
+    <dialog id="popup-excluir-playlist" class="popup-excluir-playlist" aria-labelledby="titulo-popup-excluir">
+
+        <div class="popup-excluir-conteudo">
+
+            <div class="icone-popup-excluir">
+
+                <img src="~/imgs/lixeira-icon.svg" alt="" width="28" height="28">
+
             </div>
-        }
 
-        <a asp-action="Cadastrar" class="btn-gerenciar">Adicionar novo artista</a>
+            <h2 id="titulo-popup-excluir">
+                Excluir artista?
+            </h2>
 
-        <div class="lista-artistas">
+            <p>
+                Tem certeza de que deseja excluir o artista
+                <strong id="nome-registro-exclusao"></strong>?
+            </p>
 
-            @foreach (var artista in Model)
-            {
-                <div class="campo-formulario">
-                    
-                    @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
-                    {
-                        <img src="@artista.CaminhoFoto" alt="Foto de @artista.Nome" class="foto-artista" />
-                    }
+            <p class="aviso-excluir">
+                Essa ação não poderá ser desfeita.
+            </p>
 
-                    <label>@artista.Nome</label>
+            <form asp-action="Excluir" method="post" class="acoes-popup-excluir">
 
-                    <form asp-action="Excluir" method="post">
+                @Html.AntiForgeryToken()
 
-                        @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="id-registro-exclusao">
 
-                        <input type="hidden" name="id" value="@artista.IdArtista" />
+                <button type="button" id="cancelar-exclusao" class="botao-cancelar-exclusao" autofocus>
 
-                        <button type="submit">
-                            Excluir
-                        </button>
+                    Cancelar
 
-                    </form>
+                </button>
 
-                </div>
-            }
+                <button type="submit" class="botao-confirmar-exclusao">
+
+                    Confirmar
+
+                </button>
+
+            </form>
 
         </div>
 
-    </main>
+    </dialog>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/excluirRegistro.js" asp-append-version="true"></script>
+}

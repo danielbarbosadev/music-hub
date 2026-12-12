@@ -5,69 +5,127 @@
     ViewData["Title"] = "Gerenciar músicas";
 }
 
-<h1>Gerenciar músicas</h1>
-<p>Visualize e exclua músicas cadastradas.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/popup-excluir-playlist.css" asp-append-version="true" />
+}
+<main class="gerenciar-musica">
 
-<a asp-action="Cadastrar" class="btn-gerenciar">Adicionar nova música</a>
+    <h1>Gerenciar músicas</h1>
+    <p>Visualize e exclua músicas cadastradas.</p>
 
-<div class="carrossel-vertical">
-<table class="tabela-musicas">
-    <thead>
-        <tr>
-            <th>Foto</th>
-            <th>Música</th>
-            <th>Artista</th>
-            <th>Categoria</th>
-            <th>Álbum</th>
-            <th>Lançamento</th>
-            <th>Spotify</th>
-            <th>Ação</th>
-        </tr>
-    </thead>
+    <a asp-action="Cadastrar" class="btn-gerenciar">Adicionar nova música</a>
 
-    <tbody>
-        @foreach (var musica in Model)
-        {
-            <tr>
-                <td>
-                    <img src="@musica.CaminhoFoto" alt="Capa de @musica.NomeMusica" class="foto-musica" />
-                </td>
+    <div class="carrossel-vertical">
 
-                <td>@musica.NomeMusica</td>
+        <table class="tabela-musicas">
 
-                <td>@musica.IdArtistaNavigation?.Nome</td>
+            <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>Música</th>
+                    <th>Artista</th>
+                    <th>Categoria</th>
+                    <th>Álbum</th>
+                    <th>Lançamento</th>
+                    <th>Spotify</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
 
-                <td>@musica.IdCategoriaNavigation?.Nome</td>
+            <tbody>
+                @foreach (var musica in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@musica.CaminhoFoto" alt="Capa de @musica.NomeMusica" class="foto-musica" />
+                        </td>
 
-                <td>@(musica.Album?.NomeAlbum ?? "Sem álbum")</td>
+                        <td>@musica.NomeMusica</td>
 
-                <td>@(musica.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")</td>
+                        <td>@musica.IdArtistaNavigation?.Nome</td>
 
-                <td>
-                    @if (!string.IsNullOrEmpty(musica.CaminhoAudio))
-                    {
-                        <a href="@musica.CaminhoAudio" target="_blank" rel="noopener noreferrer">
-                            Link
-                        </a>
+                        <td>@musica.IdCategoriaNavigation?.Nome</td>
+
+                        <td>@(musica.Album?.NomeAlbum ?? "Sem álbum")</td>
+
+                        <td>
+                            @(musica.DataLancamento?.ToString("dd/MM/yyyy") ?? "Não informado")
+                        </td>
+
+                        <td>
+                            @if (!string.IsNullOrEmpty(musica.CaminhoAudio))
+                            {
+                                <a href="@musica.CaminhoAudio" target="_blank" rel="noopener noreferrer">Link</a>
+                            }
+                            else
+                            {
+                                <span>Indisponível</span>
+                            }
+                        </td>
+
+                        <td>
+                            <button type="button" class="botao botao--contorno abrir-popup-excluir-registro"
+                                    data-id="@musica.IdMusica" data-nome="@musica.NomeMusica" data-tipo="música">
+                                Excluir</button>
+                            </td>
+                        </tr>
                     }
-                    else
-                    {
-                        <span>Indisponível</span>
-                    }
-                </td>
+                </tbody>
 
-                <td>
-                    <form asp-action="Excluir" method="post">
-                        @Html.AntiForgeryToken()
+            </table>
 
-                        <input type="hidden" name="id" value="@musica.IdMusica" />
+        </div>
 
-                        <button type="submit">Excluir</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-</div>
-    
+        <!-- POPUP DE CONFIRMAÇÃO -->
+        <dialog id="popup-excluir-registro" class="popup-excluir-playlist" aria-labelledby="titulo-popup-excluir">
+
+            <div class="popup-excluir-conteudo">
+
+                <div class="icone-popup-excluir">
+
+                    <img src="~/imgs/lixeira-icon.svg" alt="" width="28" height="28" />
+
+                </div>
+
+                <h2 id="titulo-popup-excluir">
+                    Excluir música?
+                </h2>
+
+                <p>
+                    Tem certeza de que deseja excluir a música
+                    <strong id="nome-registro-exclusao"></strong>?
+                </p>
+
+                <p class="aviso-excluir">
+                    Essa ação não poderá ser desfeita.
+                </p>
+
+                <form asp-action="Excluir" method="post" class="acoes-popup-excluir">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" id="id-registro-exclusao" />
+
+                    <button type="button" id="cancelar-exclusao-registro" class="botao-cancelar-exclusao" autofocus>
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit" class="botao-confirmar-exclusao">
+
+                        Confirmar
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </dialog>
+
+    </main>
+
+    @section Scripts {
+        <script src="~/js/excluirRegistro.js" asp-append-version="true"></script>
+    }
