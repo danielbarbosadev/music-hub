@@ -303,14 +303,12 @@
     overflow: hidden;
     box-sizing: border-box;
     cursor: pointer;
-
-    transition: background-color var(--transicao-cor),
-                border-color var(--transicao-cor);
+    transition: 200ms;
+    
 }
 
 #minhas-playlists .cartao-midia:hover {
-    background-color: var(--cor-superficie-suave);
-    border-color: var(--cor-borda-campo);
+    transform: scale(1.025);
     text-decoration: none;
 }
 
