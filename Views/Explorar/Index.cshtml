@@ -64,7 +64,7 @@
 
         @foreach (var artista in Model.Artistas)
         {
-            <a class="cartao-midia resultado-busca" asp-controller="Album" asp-action="Detalhes"
+            <a class="cartao-midia resultado-busca" asp-controller="Artista" asp-action="Index"
                asp-route-id="@artista.IdArtista" data-busca="@artista.Nome" data-tipo="album">
                 <img class="avatar avatar-ouvinte" src="@Url.Content(string.IsNullOrWhiteSpace(artista.CaminhoFoto)
                          ? "~/imgs/"
