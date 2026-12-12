@@ -1,0 +1,225 @@
+@model IEnumerable<music_hub.ViewModels.UsuarioGerenciarViewModel>
+
+@{
+    Layout = "_LayoutAdministrador";
+    ViewData["Title"] = "Gerenciar usuários";
+
+    var idUsuarioLogado =
+        User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/popup-excluir-playlist.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/gerenciar-usuarios.css" asp-append-version="true" />
+}
+
+<main class="gerenciar-musica gerenciar-usuarios">
+
+    <h1>Gerenciar usuários</h1>
+
+    <p>
+        Consulte as contas cadastradas, desative usuários ou reative contas inativas.
+    </p>
+
+    @if (TempData["Mensagem"] != null)
+    {
+        <div class="mensagem-sucesso" role="status">
+            @TempData["Mensagem"]
+        </div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="mensagem-erro" role="alert">
+            @TempData["Erro"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p>Nenhum usuário cadastrado.</p>
+    }
+    else
+    {
+        <div class="carrossel-vertical">
+
+            <table class="tabela-musicas">
+
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Tipo</th>
+                        <th>Cadastro</th>
+                        <th>Situação</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var usuario in Model)
+                    {
+                        <tr class="@(usuario.Excluido ? "usuario-inativo" : "")">
+
+                            <td>
+                                <img src="@(string.IsNullOrWhiteSpace(usuario.CaminhoFoto)
+                                    ? Url.Content("~/imgs/user.png")
+                                    : Url.Content(usuario.CaminhoFoto))"
+                                     alt="Foto de @usuario.Nome"
+                                     class="foto-artista" />
+                            </td>
+
+                            <td>@usuario.Nome</td>
+
+                            <td>@usuario.Email</td>
+
+                            <td>@usuario.TipoUsuario</td>
+
+                            <td>
+                                @usuario.DataCadastro.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td>
+
+                                @if (usuario.Excluido)
+                                {
+                                    <span class="status-usuario status-inativo">
+                                        Inativo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-usuario status-ativo">
+                                        Ativo
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td class="acoes-usuario">
+
+                                @if (usuario.Excluido)
+                                {
+                                    <form asp-action="AtivarUsuario" method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@usuario.IdUsuario" />
+
+                                        <button type="submit"
+                                                class="botao-reativar-usuario">
+                                            Reativar
+                                        </button>
+
+                                    </form>
+                                }
+                                else if (idUsuarioLogado == usuario.IdUsuario.ToString())
+                                {
+                                    <span class="conta-atual">
+                                        Sua conta
+                                    </span>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                            class="botao-desativar-usuario abrir-popup-excluir-registro"
+                                            data-id="@usuario.IdUsuario"
+                                            data-nome="@usuario.Nome">
+
+                                        Desativar
+
+                                    </button>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+    <!-- POPUP DE CONFIRMAÇÃO -->
+
+    <dialog id="popup-excluir-registro"
+            class="popup-excluir-playlist"
+            aria-labelledby="titulo-popup-excluir">
+
+        <div class="popup-excluir-conteudo">
+
+            <div class="icone-popup-excluir">
+
+                <img src="~/imgs/lixeira-icon.svg"
+                     alt=""
+                     width="28"
+                     height="28" />
+
+            </div>
+
+            <h2 id="titulo-popup-excluir">
+                Desativar usuário?
+            </h2>
+
+            <p>
+                Tem certeza de que deseja desativar a conta de
+                <strong id="nome-registro-exclusao"></strong>?
+            </p>
+
+            <p class="aviso-excluir">
+
+                A conta não será apagada.
+
+                O usuário não poderá entrar e seu perfil deixará de aparecer
+                para outras pessoas.
+
+                Você poderá reativá-lo posteriormente.
+
+            </p>
+
+            <form asp-action="DesativarUsuario"
+                  method="post"
+                  class="acoes-popup-excluir">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="id"
+                       id="id-registro-exclusao" />
+
+                <button type="button"
+                        id="cancelar-exclusao-registro"
+                        class="botao-cancelar-exclusao"
+                        autofocus>
+
+                    Cancelar
+
+                </button>
+
+                <button type="submit"
+                        class="botao-confirmar-exclusao">
+
+                    Desativar conta
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
+</main>
+
+@section Scripts {
+
+    <script src="~/js/excluirRegistro.js" asp-append-version="true"></script>
+
+}

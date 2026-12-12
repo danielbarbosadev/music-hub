@@ -29,6 +29,35 @@ namespace music_hub.Controllers
         [HttpGet]
         public async Task<IActionResult> Detalhes(int id)
         {
+            // Identifica o usuário logado.
+            int? idOuvinte = int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out var id2
+            ) ? id2 : null;
+
+
+            // Busca a playlist e verifica se o proprietário está ativo.
+            var playlistInfo = await _context.Playlist
+                .Where(p =>
+                    p.IdPlaylist == id &&
+                    !p.ExcluirPlaylist &&
+                    !p.IdOuvinteNavigation.Usuario.Excluido
+                )
+                .Select(p => new
+                {
+                    p.IdPlaylist,
+                    p.IdOuvinte,
+                    p.Nome,
+                    p.CaminhoFoto,
+                    NomeUsuario = p.IdOuvinteNavigation.Usuario.Nome
+                })
+                .FirstOrDefaultAsync();
+
+            if (playlistInfo == null)
+                return NotFound();
+
+
+            // Busca as músicas da playlist.
             List<FaixaViewModel> faixas = await (
                 from mp in _context.MusicaPlaylist
                 join musica in _context.Musica
@@ -44,14 +73,14 @@ namespace music_hub.Controllers
                 }
             ).ToListAsync();
 
-            int? idOuvinte = int.TryParse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier),
-                out var id2
-            ) ? id2 : null;
 
+            // Busca as playlists do usuário logado.
             var playlists = await _context.Playlist
-                .Where(p => p.IdOuvinte == idOuvinte &&
-                            !p.ExcluirPlaylist)
+                .Where(p =>
+                    p.IdOuvinte == idOuvinte &&
+                    !p.ExcluirPlaylist &&
+                    !p.IdOuvinteNavigation.Usuario.Excluido
+                )
                 .OrderBy(p => p.Nome)
                 .Select(p => new PlaylistOpcaoViewModel
                 {
@@ -60,25 +89,12 @@ namespace music_hub.Controllers
                 })
                 .ToListAsync();
 
-            var playlistInfo = await _context.Playlist
-                .Where(p => p.IdPlaylist == id &&
-                            !p.ExcluirPlaylist)
-                .Select(p => new
-                {
-                    p.IdPlaylist,
-                    p.IdOuvinte,
-                    p.Nome,
-                    p.CaminhoFoto,
-                    NomeUsuario = p.IdOuvinteNavigation.Usuario.Nome
-                })
-                .FirstOrDefaultAsync();
 
-            if (playlistInfo is null)
-                return NotFound();
-
+            // Monta o ViewModel.
             return View(new PlaylistDetalhesViewModel
             {
                 IdPlaylist = playlistInfo.IdPlaylist,
+                IdOuvinte = playlistInfo.IdOuvinte,
                 NomePlaylist = playlistInfo.Nome,
                 NomeUsuario = playlistInfo.NomeUsuario,
                 CaminhoFoto = playlistInfo.CaminhoFoto,
@@ -90,6 +106,7 @@ namespace music_hub.Controllers
                 Playlists = playlists
             });
         }
+
 
         [Authorize(Roles = "Ouvinte, Admin")]
         [HttpPost]

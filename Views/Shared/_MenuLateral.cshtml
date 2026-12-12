@@ -1,4 +1,3 @@
-
 @{
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
     var actionAtual = ViewContext.RouteData.Values["action"]?.ToString();
@@ -6,7 +5,7 @@
 
 <aside class="menu-lateral">
 
-<img class="logo" src="~/imgs/logo-musichub-branca-horizontal.svg" alt="Logo MusicHub">
+    <img class="logo" src="~/imgs/logo-musichub-branca-horizontal.svg" alt="Logo MusicHub">
 
     <nav class="menu-navegacao">
 
@@ -18,6 +17,11 @@
         <a asp-controller="Admin" asp-action="CadastrarAdmin"
            class="item-menu @(controllerAtual == "Admin" && actionAtual == "CadastrarAdmin" ? "ativo" : "")">
             <span>Cadastrar Administrador</span>
+        </a>
+
+        <a asp-controller="Admin" asp-action="GerenciarUsuarios"
+           class="item-menu @(controllerAtual == "Admin" && actionAtual == "GerenciarUsuarios" ? "ativo" : "")">
+            <span>Gerenciar Usuários</span>
         </a>
 
         <a asp-controller="Artista" asp-action="Cadastrar"

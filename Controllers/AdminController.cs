@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -92,6 +93,113 @@ namespace music_hub.Controllers
             TempData["Sucesso"] = "Administrador cadastrado com sucesso";
 
             return RedirectToAction(nameof(CadastrarAdmin));
+        }
+        // LISTAR USUÁRIOS ATIVOS E INATIVOS
+        [HttpGet]
+        public async Task<IActionResult> GerenciarUsuarios()
+        {
+            var usuarios = await _context.Usuario
+                .AsNoTracking()
+                .OrderBy(u => u.Excluido)
+                .ThenBy(u => u.TipoUsuario)
+                .ThenBy(u => u.Nome)
+                .Select(u => new UsuarioGerenciarViewModel
+                {
+                    IdUsuario = u.IdUsuario,
+                    Nome = u.Nome,
+                    Email = u.Email,
+                    DataCadastro = u.DataCadastro,
+                    CaminhoFoto = u.CaminhoFoto,
+                    TipoUsuario = u.TipoUsuario,
+                    Excluido = u.Excluido
+                })
+                .ToListAsync();
+
+            return View(usuarios);
+        }
+
+
+        // DESATIVAR USUÁRIO
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DesativarUsuario(int id)
+        {
+            var idLogadoTexto = User.FindFirstValue(
+                ClaimTypes.NameIdentifier
+            );
+
+            if (!int.TryParse(idLogadoTexto, out int idAdministrador))
+                return Unauthorized();
+
+            // Impede que o administrador desative a própria conta.
+            if (id == idAdministrador)
+            {
+                TempData["Erro"] = "Você não pode desativar a própria conta.";
+                return RedirectToAction(nameof(GerenciarUsuarios));
+            }
+
+            var usuario = await _context.Usuario
+                .FirstOrDefaultAsync(u => u.IdUsuario == id);
+
+            if (usuario == null)
+                return NotFound();
+
+            if (usuario.Excluido)
+            {
+                TempData["Erro"] = "Este usuário já está inativo.";
+                return RedirectToAction(nameof(GerenciarUsuarios));
+            }
+
+            // Impede a desativação do último administrador ativo.
+            if (usuario.TipoUsuario == "Admin")
+            {
+                int administradoresAtivos = await _context.Usuario
+                    .CountAsync(u => u.TipoUsuario == "Admin" && !u.Excluido);
+
+                if (administradoresAtivos <= 1)
+                {
+                    TempData["Erro"] = "Não é possível desativar o último administrador ativo.";
+                    return RedirectToAction(nameof(GerenciarUsuarios));
+                }
+            }
+
+            // Exclusão lógica: não remove o registro do banco.
+            usuario.Excluido = true;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Mensagem"] =
+                $"O usuário {usuario.Nome} foi desativado. Os dados foram mantidos.";
+
+            return RedirectToAction(nameof(GerenciarUsuarios));
+        }
+
+
+        // REATIVAR USUÁRIO
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AtivarUsuario(int id)
+        {
+            var usuario = await _context.Usuario
+                .FirstOrDefaultAsync(u => u.IdUsuario == id);
+
+            if (usuario == null)
+                return NotFound();
+
+            if (!usuario.Excluido)
+            {
+                TempData["Erro"] = "Este usuário já está ativo.";
+                return RedirectToAction(nameof(GerenciarUsuarios));
+            }
+
+            usuario.Excluido = false;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Mensagem"] =
+                $"O usuário {usuario.Nome} foi reativado com sucesso.";
+
+            return RedirectToAction(nameof(GerenciarUsuarios));
         }
     }
 }

@@ -31,11 +31,9 @@
             </h1>
 
             <p class="ficha-autor">
-
-                <a href="~/tela-perfil/Perfil.html">
+                <a asp-controller="Perfil" asp-action="Index" asp-route-id="@Model.IdOuvinte">
                     @Model.NomeUsuario
                 </a>
-
             </p>
 
             <p class="texto-suave">

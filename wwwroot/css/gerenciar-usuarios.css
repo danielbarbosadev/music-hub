@@ -1,0 +1,36 @@
+.gerenciar-usuarios .status-usuario {
+    display: inline-flex;
+    align-items: center;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gerenciar-usuarios .status-ativo {
+    color: #245b35;
+    background: #e5f0e8;
+}
+
+.gerenciar-usuarios .status-inativo {
+    color: #7a3434;
+    background: #f5e7e7;
+}
+
+.gerenciar-usuarios .usuario-inativo {
+    opacity: .78;
+}
+
+.gerenciar-usuarios .acoes-usuario {
+    white-space: nowrap;
+}
+
+.gerenciar-usuarios .acoes-usuario form {
+    margin: 0;
+}   
+
+.gerenciar-usuarios .conta-atual {
+    color: var(--cor-texto-suave);
+    font-size: .875rem;
+}

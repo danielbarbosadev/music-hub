@@ -13,6 +13,8 @@ public class PlaylistDetalhesViewModel
     public List<FaixaViewModel> Faixas { get; set; } = new();
 
     public List<PlaylistOpcaoViewModel> Playlists { get; set; } = new();
+
+    public int IdOuvinte { get; set; }
 }
 
 public class FaixaViewModel
