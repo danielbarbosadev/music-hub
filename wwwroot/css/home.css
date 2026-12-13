@@ -215,23 +215,23 @@
     font-weight: 700;
 }
 
+.cartao-midia 
+{
+    text-decoration: none;  
+    transition: .4s;  
+}
+
+.cartao-midia:hover
+{
+    color: var(--cor-primaria);
+    transform: scale(1.025)
+}
+
 #descobrir-artistas .cartao-midia {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     text-align: center;
 }
-
-.cartao-midia 
-{
-    text-decoration: none;    
-}
-
-.cartao-midia:hover
-{
-    color: var(--cor-primaria);   
-}
-
-
 
 #descobrir-artistas .avatar-artista {
     width: min(100%, 8rem);
