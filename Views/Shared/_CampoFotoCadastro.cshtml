@@ -1,0 +1,12 @@
+@model string
+
+<div class="foto-perfil-editar">
+    <img id="preview-foto" src="@Url.Content(Model)" alt="Prévia da imagem" width="120" height="120">
+
+    <div class="info-foto">
+        <label for="Foto" class="label-arquivo">Escolher foto</label>
+        <input id="Foto" name="Foto" type="file" class="input-arquivo"
+               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        @Html.ValidationMessage("Foto", null, new { @class = "mensagem-erro" })
+    </div>
+</div>

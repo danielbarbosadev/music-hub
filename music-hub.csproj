@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>music_hub</RootNamespace>
+    <!-- Evita gerar music-hub.exe (bloqueado pelo antivírus); roda via dotnet.exe -->
+    <UseAppHost>false</UseAppHost>
   </PropertyGroup>
 
   <ItemGroup>

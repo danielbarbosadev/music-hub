@@ -91,6 +91,13 @@
     font-size: 0.8125rem;
     font-weight: 700;
     text-align: center;
+    cursor: pointer;
+    transition: 150ms;
+}
+
+.genero:hover
+{
+    transform: scale(1.0555);
 }
 
 .genero img {
@@ -190,4 +197,43 @@
     .generos {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+}
+
+.avatar-artista {
+    width: 100%;
+    max-width: 140px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.avatar-iniciais {
+    display: grid;
+    place-items: center;
+    background-color: var(--cor-primaria);
+    color: var(--cor-sobre-escuro);
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 700;
+}
+
+.cartao-midia 
+{
+    text-decoration: none;  
+    transition: .4s;  
+}
+
+.cartao-midia:hover
+{
+    color: var(--cor-primaria);
+    transform: scale(1.025)
+}
+
+#descobrir-artistas .cartao-midia {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+}
+
+#descobrir-artistas .avatar-artista {
+    width: min(100%, 8rem);
+    aspect-ratio: 1;
 }

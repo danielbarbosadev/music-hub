@@ -173,10 +173,6 @@ button, input, select {
     transition: background-color var(--transicao-cor), color var(--transicao-cor);
 }
 
-.botao:hover:not(:disabled) {
-    background: var(--cor-primaria-hover);
-}
-
 .botao--contorno {
     border-color: var(--cor-borda-campo);
     background: var(--cor-superficie);
@@ -196,17 +192,13 @@ button, input, select {
     width: var(--alvo-controle);
     flex: 0 0 auto;
     padding: 0;
+    cursor: pointer;
 }
 
 .botao img {
     width: 1.125rem;
     height: 1.125rem;
     object-fit: contain;
-}
-
-.botao:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
 }
 
 .campo {
@@ -262,14 +254,73 @@ button, input, select {
     gap: var(--espaco-2);
 }
 
+
+/* Menu do perfil */
+.menu-perfil {
+    position: relative;
+}
+
 .cabecalho-perfil {
     display: block;
+    padding: 0;
+    border: none;
+    background: transparent;
     border-radius: 50%;
+    cursor: pointer;
 }
 
 .cabecalho-perfil img {
+    display: block;
     width: var(--alvo-controle);
+    border-radius: 50%;
 }
+
+.opcoes-perfil {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 1000;
+
+    min-width: 160px;
+    padding: 8px;
+
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.opcoes-perfil[hidden] {
+    display: none;
+}
+
+.opcoes-perfil a,
+.opcoes-perfil form button {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+
+    color: #26333D;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    text-decoration: none;
+
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.opcoes-perfil a:hover,
+.opcoes-perfil form button:hover {
+    background-color: #f0f2f4;
+}
+
+.opcoes-perfil form {
+    margin: 0;
+}
+
 
 .rodape {
     display: grid;
@@ -296,6 +347,11 @@ button, input, select {
 .rodape-grupos ul {
     display: grid;
     gap: var(--espaco-1);
+}
+
+.rodape-grupos a
+{
+    text-decoration: none;
 }
 
 .rodape-base, .rodape-termos {
@@ -335,6 +391,16 @@ button, input, select {
     background: var(--cor-superficie);
 }
 
+.painel a
+{
+    text-decoration: none;
+}
+
+.painel a:hover
+{
+    color: var(--cor-primaria);
+}
+
 .grade-cartoes {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -361,7 +427,6 @@ button, input, select {
 
 .cartao-midia a:hover {
     color: var(--cor-primaria);
-    text-decoration: underline;
 }
 
 .cartao-midia p {

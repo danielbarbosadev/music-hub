@@ -1,0 +1,234 @@
+/* O layout administrativo carrega global.css antes desta folha. */
+.layout-administrador {
+    display: grid;
+    grid-template-columns: clamp(13rem, 20vw, 16rem) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.menu-lateral {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-6);
+    padding: var(--espaco-6) var(--espaco-4);
+    background: var(--cor-texto);
+    color: var(--cor-sobre-escuro);
+}
+
+.menu-lateral .logo {
+    width: min(100%, 11.875rem);
+    margin-inline: auto;
+}
+
+.menu-navegacao {
+    display: grid;
+    gap: var(--espaco-4);
+}
+
+.item-menu, .botao-sair {
+    display: flex;
+    align-items: center;
+    min-height: var(--alvo-controle);
+    padding: var(--espaco-2) var(--espaco-4);
+    gap: var(--espaco-2);
+    border-radius: var(--raio-campo);
+    font-size: .9rem;
+    font-weight: 700;
+    color: inherit;
+    text-decoration: none;
+}
+
+.item-menu:hover
+{
+    background: var(--cor-superficie-suave);
+    color: var(--cor-texto);
+    transition: .3s;
+    
+}
+
+.botao-sair:hover
+{
+    transform: scale(1.025);
+    transition: 0.2s;
+}
+
+.item-menu.ativo {
+    background: var(--cor-superficie);
+    color: var(--cor-primaria);
+}
+
+.menu-lateral :focus-visible { outline-color: var(--cor-sobre-escuro); }
+.form-botao-sair { margin-top: auto; }
+.botao-sair { width: 100%; background: transparent; border: 0; cursor: pointer; }
+
+.conteudo-principal {
+    width: 100%;
+    min-width: 0;
+    max-width: var(--largura-maxima);
+    margin-inline: auto;
+    padding: var(--espaco-pagina);
+}
+
+.conteudo-principal h1 { margin-bottom: var(--espaco-2); }
+.conteudo-principal h1 + p { color: var(--cor-texto-suave); }
+
+.cadastrar, .carrossel-vertical, .lista-artistas, .gerenciar-musica > .tabela-musicas {
+    margin-top: var(--espaco-5);
+    background: var(--cor-superficie);
+    border: var(--borda);
+    border-radius: var(--raio-painel);
+}
+
+.cadastrar {
+    display: grid;
+    gap: var(--espaco-5);
+    max-width: 54rem;
+    padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+.cadastrar .campo-formulario {
+    display: grid;
+    gap: var(--espaco-2);
+    min-width: 0;
+}
+
+.campo-formulario label
+{ 
+    font-weight: 700;
+}
+
+.cadastrar .campo-formulario :is(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: var(--espaco-2) var(--espaco-4);
+    border: var(--borda-campo);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie);
+    color: var(--cor-texto);
+    font: inherit;
+    outline: none;
+}
+
+.cadastrar .campo-formulario :is(input, select) { height: 3rem; }
+.campo-formulario select { cursor: pointer; }
+.campo-formulario input::placeholder { color: var(--cor-texto-suave); }
+
+.conteudo-principal button{
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--alvo-controle);
+    padding: var(--espaco-2) var(--espaco-5);
+    border: 1px solid transparent;
+    border-radius: var(--raio-pilula);
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-escuro);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.conteudo-principal > a, .gerenciar-musica > a 
+{ 
+    margin-top: var(--espaco-4); 
+}
+
+.conteudo-principal button:hover
+{
+    background-color: var(--cor-primaria-hover);
+}
+
+.btn-gerenciar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--alvo-controle);
+    margin-block: var(--espaco-4) var(--espaco-2);
+    padding: var(--espaco-2) var(--espaco-4);
+    border: 1px solid var(--cor-primaria);
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 500;
+    color: var(--cor-primaria);
+    transition: background-color var(--transicao-cor), color var(--transicao-cor);
+}
+
+.btn-gerenciar:hover,
+.btn-gerenciar:focus-visible {
+    background-color: var(--cor-primaria);
+    color: var(--cor-sobre-escuro);
+}
+
+.carrossel-vertical { max-height: 65vh; overflow: auto; }
+.tabela-musicas { width: 100%; border-spacing: 0; }
+.tabela-musicas :is(th, td) {
+    padding: var(--espaco-3) var(--espaco-4);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.tabela-musicas th { background: var(--cor-superficie-suave); }
+.carrossel-vertical th { position: sticky; top: 0; }
+.tabela-musicas tbody tr + tr td, .lista-artistas .campo-formulario + .campo-formulario {
+    border-top: var(--borda);
+}
+.tabela-musicas a { color: var(--cor-link); }
+.foto-musica, .foto-artista {
+    width: 3.5rem;
+    height: 3.5rem;
+    max-width: none;
+    object-fit: cover;
+    border-radius: var(--raio-card);
+}
+.foto-artista { border-radius: 50%; }
+.lista-artistas .campo-formulario {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-4);
+    padding: var(--espaco-3) var(--espaco-4);
+}
+.lista-artistas label { overflow-wrap: anywhere; }
+.lista-artistas form { margin-left: auto; }
+
+.conteudo-principal :is(.lista-artistas, .tabela-musicas) button {
+    background: var(--cor-superficie);
+    border-color: var(--cor-borda-campo);
+    color: var(--cor-primaria);
+}
+.conteudo-principal :is(.lista-artistas, .tabela-musicas) button:hover {
+    background: var(--cor-superficie-suave);
+}
+
+.validation-summary-valid, .field-validation-valid 
+{ 
+    display: none; 
+}
+
+.field-validation-error, .mensagem-erro, .validation-summary-errors 
+{ 
+    color: #972e20; 
+}
+
+.cadastrar .campo-formulario .input-validation-error 
+{ 
+    border-color: #972e20; 
+}
+
+.mensagem-sucesso, .gerenciar-musica > [role="status"] {
+    margin-block: var(--espaco-4);
+    padding: var(--espaco-3) var(--espaco-4);
+    border-inline-start: 3px solid #41634a;
+    background: var(--cor-superficie-suave);
+}
+
+@media (max-width: 52rem) {
+    .layout-administrador { grid-template-columns: minmax(0, 1fr); }
+    .menu-lateral { gap: var(--espaco-3); padding: var(--espaco-4); }
+    .menu-lateral .logo { margin-inline: 0; width: 9rem; }
+    .menu-navegacao { display: flex; flex-wrap: wrap; }
+    .form-botao-sair { align-self: start; }
+    .gerenciar-musica > .tabela-musicas { display: block; overflow-x: auto; }
+}
